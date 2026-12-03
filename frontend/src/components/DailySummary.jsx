@@ -1,0 +1,79 @@
+import { CheckCircle2, Clock, ListTodo, Flame } from "lucide-react";
+import { formatDuration } from "../utils/formatTime";
+
+export default function DailySummary({ summary }) {
+  if (!summary) return null;
+
+  const cards = [
+    {
+      label: "Tracked Today",
+      value: formatDuration(summary.totalTrackedSecondsToday),
+      icon: Clock,
+      color: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 dark:text-indigo-400",
+    },
+    {
+      label: "Worked On Today",
+      value: summary.tasksWorkedOnToday.length,
+      icon: Flame,
+      color: "text-amber-600 bg-amber-50 dark:bg-amber-950/50 dark:text-amber-400",
+    },
+    {
+      label: "Completed Today",
+      value: summary.completedTodayCount,
+      icon: CheckCircle2,
+      color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400",
+    },
+    {
+      label: "In Progress / Pending",
+      value: `${summary.inProgressCount} / ${summary.pendingCount}`,
+      icon: ListTodo,
+      color: "text-blue-600 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-400",
+    },
+  ];
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-bold">Daily Summary ({summary.date})</h2>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div className={`rounded-xl p-2.5 ${card.color}`}>
+                <Icon className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{card.label}</p>
+                <p className="text-lg font-bold tabular-nums">{card.value}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {summary.tasksWorkedOnToday.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Tasks Worked On Today
+          </h3>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {summary.tasksWorkedOnToday.map((item) => (
+              <div key={item._id} className="flex items-center justify-between py-2 text-sm">
+                <span className="font-medium">{item.title}</span>
+                <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
+                  {formatDuration(item.secondsToday)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

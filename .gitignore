@@ -5,6 +5,10 @@ server/node_modules/
 client/.env
 server/.env
 client/dist/
+frontend/node_modules/
+frontend/.env
+frontend/dist/
+dist/
 build/
 *.log
 .DS_Store
