@@ -52,10 +52,10 @@ export default function TaskCard({
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-4 shadow-sm transition dark:bg-slate-900 ${
+      className={`rounded-2xl border p-4 shadow-sm transition-all hover:shadow-md ${
         activeLog
-          ? "border-indigo-500 ring-2 ring-indigo-500/20"
-          : "border-slate-200 dark:border-slate-800"
+          ? "border-indigo-400 bg-indigo-50/30 ring-2 ring-indigo-500/20 dark:border-indigo-500/70 dark:bg-indigo-950/20"
+          : "border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900"
       }`}
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">

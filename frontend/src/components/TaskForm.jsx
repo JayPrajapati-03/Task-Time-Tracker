@@ -21,20 +21,20 @@ export default function TaskForm({ onCreateTask }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95 sm:p-5"
     >
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
           type="text"
           value={rawInput}
           onChange={(e) => setRawInput(e.target.value)}
-          placeholder='Type naturally, e.g. "follow up with designer"'
-          className="flex-1 rounded-xl border border-slate-300 bg-transparent px-4 py-2.5 text-sm focus:border-indigo-500 focus:outline-none dark:border-slate-700"
+          placeholder='What are you working on? e.g. "follow up with designer"'
+          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100 dark:focus:bg-slate-900"
         />
         <button
           type="submit"
           disabled={submitting || !rawInput.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/20 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
         >
           <Plus className="h-4 w-4" />
           {submitting ? (useAI ? "Enhancing..." : "Adding...") : "Add Task"}

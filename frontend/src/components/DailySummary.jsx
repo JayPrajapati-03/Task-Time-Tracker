@@ -66,14 +66,14 @@ export default function DailySummary({ summary, activeLogs = [] }) {
           return (
             <div
               key={card.label}
-              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95"
             >
               <div className={`rounded-xl p-2.5 ${card.color}`}>
                 <Icon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{card.label}</p>
-                <p className="text-lg font-bold tabular-nums">{card.value}</p>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{card.label}</p>
+                <p className="text-lg font-bold tracking-tight tabular-nums">{card.value}</p>
               </div>
             </div>
           );
