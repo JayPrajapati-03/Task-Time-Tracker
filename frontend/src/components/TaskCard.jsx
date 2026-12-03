@@ -59,7 +59,7 @@ export default function TaskCard({
       }`}
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-        <div className="flex-1 space-y-1.5">
+        <div className="min-w-0 flex-1 space-y-1.5">
           {isEditing ? (
             <div className="space-y-2">
               <input
@@ -92,7 +92,7 @@ export default function TaskCard({
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-semibold text-slate-900 dark:text-white">
+                <h3 className="break-words font-semibold text-slate-900 dark:text-white">
                   {task.title}
                 </h3>
                 {task.aiEnhanced && (
@@ -109,7 +109,7 @@ export default function TaskCard({
                 </span>
               </div>
               {task.description && (
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+                <p className="break-words text-sm text-slate-600 dark:text-slate-400">
                   {task.description}
                 </p>
               )}
@@ -117,7 +117,7 @@ export default function TaskCard({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
           <div className="rounded-lg bg-slate-100 px-3 py-1.5 font-mono text-sm font-semibold tabular-nums dark:bg-slate-800">
             {activeLog ? (
               <span className="text-indigo-600 dark:text-indigo-400">

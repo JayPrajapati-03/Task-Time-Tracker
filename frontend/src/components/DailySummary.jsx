@@ -87,9 +87,9 @@ export default function DailySummary({ summary, activeLogs = [] }) {
           </h3>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {summary.tasksWorkedOnToday.map((item) => (
-              <div key={item._id} className="flex items-center justify-between py-2 text-sm">
-                <span className="font-medium">{item.title}</span>
-                <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
+              <div key={item._id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+                <span className="shrink-0 font-mono text-xs text-slate-600 dark:text-slate-300">
                   {formatDuration(item.secondsToday)}
                 </span>
               </div>
