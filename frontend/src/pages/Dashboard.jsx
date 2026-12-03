@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import TaskForm from "../components/TaskForm";
 import TaskCard from "../components/TaskCard";
 import DailySummary from "../components/DailySummary";
+import WeeklySummary from "../components/WeeklySummary";
 import TimeLogList from "../components/TimeLogList";
 
 const STATUS_TABS = ["All", "Pending", "In Progress", "Completed"];
@@ -19,6 +20,7 @@ export default function Dashboard() {
   const logsPageRef = useRef(1);
   const [activeLogs, setActiveLogs] = useState([]);
   const [summary, setSummary] = useState(null);
+  const [weeklySummary, setWeeklySummary] = useState(null);
   const [statusFilter, setStatusFilter] = useState("All");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -32,10 +34,11 @@ export default function Dashboard() {
         api.get(`/timelogs?page=${idx + 1}&limit=${LOGS_PAGE_SIZE}`)
       );
 
-      const [tasksRes, activeRes, summaryRes, ...logPages] = await Promise.all([
+      const [tasksRes, activeRes, summaryRes, weeklyRes, ...logPages] = await Promise.all([
         api.get("/tasks"),
         api.get("/timelogs/active"),
         api.get(`/summary/daily?tzOffsetMinutes=${tzOffsetMinutes}`),
+        api.get(`/summary/weekly?tzOffsetMinutes=${tzOffsetMinutes}`),
         ...logRequests,
       ]);
 
@@ -48,6 +51,7 @@ export default function Dashboard() {
       setTotalLogs(lastPageData?.total ?? mergedLogs.length);
       setActiveLogs(activeRes.data.activeLogs);
       setSummary(summaryRes.data.summary);
+      setWeeklySummary(weeklyRes.data.weekly);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load dashboard data");
     } finally {
@@ -184,6 +188,8 @@ export default function Dashboard() {
         )}
 
         <DailySummary summary={summary} activeLogs={activeLogs} />
+
+        <WeeklySummary weekly={weeklySummary} />
 
         <TaskForm onCreateTask={handleCreateTask} />
 

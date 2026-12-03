@@ -1,9 +1,10 @@
 import express from "express";
-import { getDailySummary } from "../controllers/summaryController.js";
+import { getDailySummary, getWeeklySummary } from "../controllers/summaryController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 router.get("/daily", protect, getDailySummary);
+router.get("/weekly", protect, getWeeklySummary);
 
 export default router;
