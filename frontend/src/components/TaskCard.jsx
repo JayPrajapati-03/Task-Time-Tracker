@@ -92,7 +92,7 @@ export default function TaskCard({
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="break-words font-semibold text-slate-900 dark:text-white">
+                <h3 className="min-w-0 max-w-full font-semibold text-slate-900 [overflow-wrap:anywhere] dark:text-white">
                   {task.title}
                 </h3>
                 {task.aiEnhanced && (
