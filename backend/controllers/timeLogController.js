@@ -105,3 +105,23 @@ export const getActiveTimers = asyncHandler(async (req, res) => {
 
   res.status(200).json({ success: true, activeLogs });
 });
+
+// @desc    Delete a time log
+// @route   DELETE /api/timelogs/:logId
+// @access  Private
+export const deleteTimeLog = asyncHandler(async (req, res) => {
+  const timeLog = await TimeLog.findById(req.params.logId);
+
+  if (!timeLog) {
+    res.status(404);
+    throw new Error("Time log not found");
+  }
+  if (timeLog.user.toString() !== req.user._id.toString()) {
+    res.status(403);
+    throw new Error("Forbidden: you do not own this time log");
+  }
+
+  await timeLog.deleteOne();
+
+  res.status(200).json({ success: true, message: "Time log deleted" });
+});
