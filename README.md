@@ -116,6 +116,6 @@ Open `http://localhost:5173` in your browser.
 
 I used **Claude** and **Antigravity** as coding assistants during this assignment.
 
-- **What Claude generated / helped with:** `[TODO: Fill in what you asked Claude to generate or review]`
-- **What Antigravity generated / helped with:** `[TODO: Fill in what Antigravity generated, e.g., build guide, frontend scaffold, bug fixes, or specific features]`
-- **What I did myself:** `[TODO: Fill in what you set up, coded, debugged, and tested yourself — e.g., GitHub repo, MongoDB Atlas setup, .env configuration, local testing, and final review]`
+- **What Claude helped with:** Reviewing project progress, identifying edge cases, and structuring remaining task requirements and checklists.
+- **What Antigravity generated / helped with:** Creating the step-by-step build guide (`BUILD_GUIDE.md`), scaffolding the React + Vite + Tailwind frontend, and implementing requested fixes and features (such as silent `/auth/session` checks, Mongoose v9 / Zod v4 compatibility fixes, daily summary lists, time log editing & pagination, single running timer enforcement, Gemini model update, and mobile responsiveness).
+- **What I did myself:** Setting up the GitHub repository and Git workflow, configuring MongoDB Atlas and `backend/.env` (including `JWT_SECRET` and `GEMINI_API_KEY`), initializing `backend/` and installing dependencies, setting up backend files, running and testing the app locally across desktop and mobile viewports, identifying bugs to fix, and reviewing and committing all changes.
