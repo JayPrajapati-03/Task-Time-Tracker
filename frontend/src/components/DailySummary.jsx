@@ -97,6 +97,50 @@ export default function DailySummary({ summary, activeLogs = [] }) {
           </div>
         </div>
       )}
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        {[
+          {
+            title: "Completed Today",
+            items: summary.completedTodayTasks || [],
+            empty: "No tasks completed today.",
+            dot: "bg-emerald-500",
+          },
+          {
+            title: "In Progress",
+            items: summary.inProgressTasks || [],
+            empty: "No tasks in progress.",
+            dot: "bg-blue-500",
+          },
+          {
+            title: "Pending",
+            items: summary.pendingTasks || [],
+            empty: "No pending tasks.",
+            dot: "bg-amber-500",
+          },
+        ].map((group) => (
+          <div
+            key={group.title}
+            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          >
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {group.title} ({group.items.length})
+            </h3>
+            {group.items.length === 0 ? (
+              <p className="text-xs text-slate-400 dark:text-slate-500">{group.empty}</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {group.items.map((task) => (
+                  <li key={task._id} className="flex items-center gap-2 text-sm">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${group.dot}`} />
+                    <span className="truncate">{task.title}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
