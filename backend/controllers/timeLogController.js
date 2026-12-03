@@ -1,0 +1,107 @@
+import Task from "../models/Task.js";
+import TimeLog from "../models/TimeLog.js";
+import asyncHandler from "../utils/asyncHandler.js";
+
+// @desc    Start timer on a task
+// @route   POST /api/timelogs/start/:taskId
+// @access  Private
+export const startTimer = asyncHandler(async (req, res) => {
+  const { taskId } = req.params;
+
+  const task = await Task.findById(taskId);
+  if (!task) {
+    res.status(404);
+    throw new Error("Task not found");
+  }
+  if (task.user.toString() !== req.user._id.toString()) {
+    res.status(403);
+    throw new Error("Forbidden: you do not own this task");
+  }
+
+  // Prevent duplicate active timer on the same task
+  const existingForTask = await TimeLog.findOne({
+    user: req.user._id,
+    task: taskId,
+    endTime: null,
+  });
+
+  if (existingForTask) {
+    res.status(409);
+    throw new Error("Timer is already running for this task");
+  }
+
+  // Automatically move Pending task to In Progress when work starts
+  if (task.status === "Pending") {
+    task.status = "In Progress";
+    await task.save();
+  }
+
+  const timeLog = await TimeLog.create({
+    user: req.user._id,
+    task: task._id,
+    startTime: new Date(),
+  });
+
+  res.status(201).json({ success: true, timeLog, taskStatus: task.status });
+});
+
+// @desc    Stop an active timer
+// @route   POST /api/timelogs/stop/:logId
+// @access  Private
+export const stopTimer = asyncHandler(async (req, res) => {
+  const timeLog = await TimeLog.findById(req.params.logId);
+
+  if (!timeLog) {
+    res.status(404);
+    throw new Error("Time log not found");
+  }
+  if (timeLog.user.toString() !== req.user._id.toString()) {
+    res.status(403);
+    throw new Error("Forbidden: you do not own this time log");
+  }
+  if (timeLog.endTime !== null) {
+    res.status(400);
+    throw new Error("Timer is already stopped");
+  }
+
+  const endTime = new Date();
+  const durationSeconds = Math.max(
+    1,
+    Math.floor((endTime.getTime() - timeLog.startTime.getTime()) / 1000)
+  );
+
+  timeLog.endTime = endTime;
+  timeLog.durationSeconds = durationSeconds;
+  await timeLog.save();
+
+  res.status(200).json({ success: true, timeLog });
+});
+
+// @desc    Get all time logs for logged-in user (including active ones)
+// @route   GET /api/timelogs
+// @access  Private
+export const getTimeLogs = asyncHandler(async (req, res) => {
+  const filter = { user: req.user._id };
+  if (req.query.taskId) {
+    filter.task = req.query.taskId;
+  }
+
+  const logs = await TimeLog.find(filter)
+    .populate("task", "title status")
+    .sort({ startTime: -1 })
+    .limit(100);
+
+  res.status(200).json({ success: true, logs });
+});
+
+// @desc    Get currently active timers for logged-in user
+// @route   GET /api/timelogs/active
+// @access  Private
+export const getActiveTimers = asyncHandler(async (req, res) => {
+  const activeLogs = await TimeLog.find({
+    user: req.user._id,
+    endTime: null,
+  }).populate("task", "title status");
+
+  res.status(200).json({ success: true, activeLogs });
+});
