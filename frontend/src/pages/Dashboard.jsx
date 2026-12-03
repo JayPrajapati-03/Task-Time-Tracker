@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import api from "../api/axios";
 import Navbar from "../components/Navbar";
 import TaskForm from "../components/TaskForm";
@@ -7,10 +7,16 @@ import DailySummary from "../components/DailySummary";
 import TimeLogList from "../components/TimeLogList";
 
 const STATUS_TABS = ["All", "Pending", "In Progress", "Completed"];
+const LOGS_PAGE_SIZE = 20;
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [logs, setLogs] = useState([]);
+  const [logsPage, setLogsPage] = useState(1);
+  const [hasMoreLogs, setHasMoreLogs] = useState(false);
+  const [totalLogs, setTotalLogs] = useState(0);
+  const [loadingMoreLogs, setLoadingMoreLogs] = useState(false);
+  const logsPageRef = useRef(1);
   const [activeLogs, setActiveLogs] = useState([]);
   const [summary, setSummary] = useState(null);
   const [statusFilter, setStatusFilter] = useState("All");
@@ -20,14 +26,25 @@ export default function Dashboard() {
   const fetchAll = useCallback(async () => {
     try {
       const tzOffsetMinutes = new Date().getTimezoneOffset();
-      const [tasksRes, logsRes, activeRes, summaryRes] = await Promise.all([
+      const pagesToFetch = logsPageRef.current;
+      const logRequests = Array.from({ length: pagesToFetch }, (_, idx) =>
+        api.get(`/timelogs?page=${idx + 1}&limit=${LOGS_PAGE_SIZE}`)
+      );
+
+      const [tasksRes, activeRes, summaryRes, ...logPages] = await Promise.all([
         api.get("/tasks"),
-        api.get("/timelogs"),
         api.get("/timelogs/active"),
         api.get(`/summary/daily?tzOffsetMinutes=${tzOffsetMinutes}`),
+        ...logRequests,
       ]);
+
+      const mergedLogs = logPages.flatMap((res) => res.data.logs);
+      const lastPageData = logPages[logPages.length - 1]?.data;
+
       setTasks(tasksRes.data.tasks);
-      setLogs(logsRes.data.logs);
+      setLogs(mergedLogs);
+      setHasMoreLogs(Boolean(lastPageData?.hasMore));
+      setTotalLogs(lastPageData?.total ?? mergedLogs.length);
       setActiveLogs(activeRes.data.activeLogs);
       setSummary(summaryRes.data.summary);
     } catch (err) {
@@ -113,6 +130,25 @@ export default function Dashboard() {
     }
   };
 
+  const handleLoadMoreLogs = async () => {
+    if (loadingMoreLogs || !hasMoreLogs) return;
+    setLoadingMoreLogs(true);
+    setError("");
+    try {
+      const nextPage = logsPage + 1;
+      const { data } = await api.get(`/timelogs?page=${nextPage}&limit=${LOGS_PAGE_SIZE}`);
+      setLogs((prev) => [...prev, ...data.logs]);
+      setLogsPage(nextPage);
+      logsPageRef.current = nextPage;
+      setHasMoreLogs(Boolean(data.hasMore));
+      setTotalLogs(data.total ?? 0);
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not load more time logs");
+    } finally {
+      setLoadingMoreLogs(false);
+    }
+  };
+
   const activeLogByTaskId = new Map(
     activeLogs.map((log) => [log.task?._id || log.task, log])
   );
@@ -186,7 +222,15 @@ export default function Dashboard() {
           )}
         </section>
 
-        <TimeLogList logs={logs} onUpdateLog={handleUpdateLog} onDeleteLog={handleDeleteLog} />
+        <TimeLogList
+          logs={logs}
+          totalLogs={totalLogs}
+          hasMore={hasMoreLogs}
+          loadingMore={loadingMoreLogs}
+          onLoadMore={handleLoadMoreLogs}
+          onUpdateLog={handleUpdateLog}
+          onDeleteLog={handleDeleteLog}
+        />
       </main>
     </div>
   );

@@ -10,7 +10,24 @@ const toLocalInputValue = (isoString) => {
   )}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 };
 
-export default function TimeLogList({ logs, onUpdateLog, onDeleteLog }) {
+const formatDateTime = (isoString) =>
+  new Date(isoString).toLocaleString([], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export default function TimeLogList({
+  logs,
+  totalLogs = 0,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
+  onUpdateLog,
+  onDeleteLog,
+}) {
   const [editingId, setEditingId] = useState(null);
   const [editStart, setEditStart] = useState("");
   const [editEnd, setEditEnd] = useState("");
@@ -44,7 +61,11 @@ export default function TimeLogList({ logs, onUpdateLog, onDeleteLog }) {
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="mb-3 text-base font-bold">Recent Time Logs</h2>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-base font-bold">
+          Time Logs {totalLogs > 0 ? `(${logs.length} of ${totalLogs})` : ""}
+        </h2>
+      </div>
 
       {logs.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-500">
@@ -80,10 +101,7 @@ export default function TimeLogList({ logs, onUpdateLog, onDeleteLog }) {
                           className="rounded-md border border-slate-300 bg-transparent px-2 py-1 text-xs text-slate-800 dark:border-slate-700 dark:text-slate-200"
                         />
                       ) : (
-                        new Date(log.startTime).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })
+                        formatDateTime(log.startTime)
                       )}
                     </td>
                     <td className="py-2.5 text-xs text-slate-500">
@@ -96,10 +114,7 @@ export default function TimeLogList({ logs, onUpdateLog, onDeleteLog }) {
                           className="rounded-md border border-slate-300 bg-transparent px-2 py-1 text-xs text-slate-800 dark:border-slate-700 dark:text-slate-200"
                         />
                       ) : log.endTime ? (
-                        new Date(log.endTime).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })
+                        formatDateTime(log.endTime)
                       ) : (
                         "Running..."
                       )}
@@ -159,6 +174,18 @@ export default function TimeLogList({ logs, onUpdateLog, onDeleteLog }) {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {hasMore && onLoadMore && (
+        <div className="mt-4 flex justify-center">
+          <button
+            onClick={onLoadMore}
+            disabled={loadingMore}
+            className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            {loadingMore ? "Loading..." : "Load more"}
+          </button>
         </div>
       )}
     </div>

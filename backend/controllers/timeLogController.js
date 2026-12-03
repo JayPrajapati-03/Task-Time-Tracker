@@ -81,8 +81,8 @@ export const stopTimer = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, timeLog });
 });
 
-// @desc    Get all time logs for logged-in user (including active ones)
-// @route   GET /api/timelogs
+// @desc    Get all time logs for logged-in user (paginated, including active ones)
+// @route   GET /api/timelogs?page=1&limit=20
 // @access  Private
 export const getTimeLogs = asyncHandler(async (req, res) => {
   const filter = { user: req.user._id };
@@ -90,12 +90,27 @@ export const getTimeLogs = asyncHandler(async (req, res) => {
     filter.task = req.query.taskId;
   }
 
-  const logs = await TimeLog.find(filter)
-    .populate("task", "title status")
-    .sort({ startTime: -1 })
-    .limit(100);
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+  const skip = (page - 1) * limit;
 
-  res.status(200).json({ success: true, logs });
+  const [logs, total] = await Promise.all([
+    TimeLog.find(filter)
+      .populate("task", "title status")
+      .sort({ startTime: -1 })
+      .skip(skip)
+      .limit(limit),
+    TimeLog.countDocuments(filter),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    logs,
+    total,
+    page,
+    totalPages: Math.ceil(total / limit),
+    hasMore: skip + logs.length < total,
+  });
 });
 
 // @desc    Get currently active timers for logged-in user
