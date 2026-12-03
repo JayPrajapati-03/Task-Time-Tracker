@@ -120,7 +120,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        <DailySummary summary={summary} />
+        <DailySummary summary={summary} activeLogs={activeLogs} />
 
         <TaskForm onCreateTask={handleCreateTask} />
 

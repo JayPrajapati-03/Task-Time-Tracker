@@ -1,13 +1,36 @@
+import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, ListTodo, Flame } from "lucide-react";
 import { formatDuration } from "../utils/formatTime";
 
-export default function DailySummary({ summary }) {
+export default function DailySummary({ summary, activeLogs = [] }) {
+  const [now, setNow] = useState(() => Date.now());
+  const [fetchedAt, setFetchedAt] = useState(() => Date.now());
+
+  useEffect(() => {
+    const t = Date.now();
+    setFetchedAt(t);
+    setNow(t);
+  }, [summary]);
+
+  useEffect(() => {
+    if (activeLogs.length === 0) return;
+    const interval = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [activeLogs.length]);
+
   if (!summary) return null;
+
+  const liveExtraSeconds =
+    activeLogs.length > 0
+      ? Math.max(0, Math.floor((now - fetchedAt) / 1000)) * activeLogs.length
+      : 0;
 
   const cards = [
     {
       label: "Tracked Today",
-      value: formatDuration(summary.totalTrackedSecondsToday),
+      value: formatDuration(summary.totalTrackedSecondsToday + liveExtraSeconds),
       icon: Clock,
       color: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 dark:text-indigo-400",
     },

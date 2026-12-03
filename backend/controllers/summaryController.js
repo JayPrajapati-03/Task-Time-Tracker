@@ -22,20 +22,28 @@ export const getDailySummary = asyncHandler(async (req, res) => {
   const startUtc = new Date(startOfLocalDay.getTime() + tzOffsetMinutes * 60 * 1000);
   const endUtc = new Date(endOfLocalDay.getTime() + tzOffsetMinutes * 60 * 1000);
 
-  // 1. Time logs started today
+  // 1. Time logs that overlap with today (including sessions started before midnight or still running)
   const todaysLogs = await TimeLog.find({
     user: req.user._id,
-    startTime: { $gte: startUtc, $lte: endUtc },
+    startTime: { $lte: endUtc },
+    $or: [{ endTime: null }, { endTime: { $gte: startUtc } }],
   }).populate("task", "title status");
 
   let totalTrackedSecondsToday = 0;
   const workedTaskMap = new Map();
+  const nowMs = nowUtc.getTime();
+  const startMs = startUtc.getTime();
+  const endMs = endUtc.getTime();
 
   for (const log of todaysLogs) {
-    const seconds =
-      log.endTime !== null
-        ? log.durationSeconds
-        : Math.max(0, Math.floor((Date.now() - log.startTime.getTime()) / 1000));
+    const effectiveStart = Math.max(log.startTime.getTime(), startMs);
+    const effectiveEnd = Math.min(
+      log.endTime !== null ? log.endTime.getTime() : nowMs,
+      endMs
+    );
+    const seconds = Math.max(0, Math.floor((effectiveEnd - effectiveStart) / 1000));
+
+    if (seconds === 0 && log.endTime !== null) continue;
 
     totalTrackedSecondsToday += seconds;
 
