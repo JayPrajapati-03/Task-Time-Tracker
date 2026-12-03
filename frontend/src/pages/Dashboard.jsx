@@ -80,6 +80,13 @@ export default function Dashboard() {
   };
 
   const handleDeleteTask = async (id) => {
+    if (
+      !window.confirm(
+        "Delete this task? Deleting a task also deletes all of its time logs."
+      )
+    ) {
+      return;
+    }
     setError("");
     try {
       await api.delete(`/tasks/${id}`);
@@ -126,6 +133,9 @@ export default function Dashboard() {
   };
 
   const handleDeleteLog = async (logId) => {
+    if (!window.confirm("Delete this time log?")) {
+      return;
+    }
     setError("");
     try {
       await api.delete(`/timelogs/${logId}`);

@@ -156,7 +156,7 @@ export default function TaskCard({
             value={task.status}
             onChange={(e) => onUpdateTask(task._id, { status: e.target.value })}
             aria-label="Task status"
-            className="rounded-lg border border-slate-200 bg-transparent px-2 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900"
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           >
             <option value="Pending">Pending</option>
             <option value="In Progress">In Progress</option>

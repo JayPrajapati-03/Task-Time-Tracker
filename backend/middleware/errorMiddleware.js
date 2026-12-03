@@ -8,6 +8,11 @@ export const errorHandler = (err, req, res, next) => {
   let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
   let message = err.message || "Internal Server Error";
 
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    statusCode = 400;
+    message = "Invalid JSON payload";
+  }
+
   if (err.name === "CastError" && err.kind === "ObjectId") {
     statusCode = 400;
     message = "Invalid resource ID format";
