@@ -22,16 +22,32 @@ export const startTimer = asyncHandler(async (req, res) => {
     throw new Error("Cannot start timer on a completed task");
   }
 
-  // Prevent duplicate active timer on the same task
-  const existingForTask = await TimeLog.findOne({
+  // Enforce only ONE running timer per user across all tasks
+  const activeTimer = await TimeLog.findOne({
     user: req.user._id,
-    task: taskId,
     endTime: null,
-  });
+  }).populate("task", "title");
 
-  if (existingForTask) {
+  if (activeTimer) {
     res.status(409);
-    throw new Error("Timer is already running for this task");
+    throw new Error(
+      `Timer is already running on "${activeTimer.task?.title || "another task"}". Stop it first.`
+    );
+  }
+
+  let timeLog;
+  try {
+    timeLog = await TimeLog.create({
+      user: req.user._id,
+      task: task._id,
+      startTime: new Date(),
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      res.status(409);
+      throw new Error("A timer is already running. Stop it first.");
+    }
+    throw err;
   }
 
   // Automatically move Pending task to In Progress when work starts
@@ -39,12 +55,6 @@ export const startTimer = asyncHandler(async (req, res) => {
     task.status = "In Progress";
     await task.save();
   }
-
-  const timeLog = await TimeLog.create({
-    user: req.user._id,
-    task: task._id,
-    startTime: new Date(),
-  });
 
   res.status(201).json({ success: true, timeLog, taskStatus: task.status });
 });

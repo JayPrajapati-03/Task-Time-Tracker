@@ -32,4 +32,12 @@ const timeLogSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+timeLogSchema.index(
+  { user: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { endTime: { $type: "null" } },
+  }
+);
+
 export default mongoose.model("TimeLog", timeLogSchema);

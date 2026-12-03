@@ -11,6 +11,8 @@ const statusStyles = {
 export default function TaskCard({
   task,
   activeLog,
+  hasActiveTimer = false,
+  isStarting = false,
   onStartTimer,
   onStopTimer,
   onUpdateTask,
@@ -137,11 +139,16 @@ export default function TaskCard({
           ) : (
             <button
               onClick={() => onStartTimer(task._id)}
-              disabled={task.status === "Completed"}
+              disabled={task.status === "Completed" || hasActiveTimer || isStarting}
+              title={
+                hasActiveTimer
+                  ? "Stop the running timer before starting another"
+                  : "Start timer"
+              }
               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              Start
+              {isStarting ? "Starting..." : "Start"}
             </button>
           )}
 

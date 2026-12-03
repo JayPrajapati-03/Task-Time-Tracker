@@ -22,6 +22,7 @@ export default function Dashboard() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [startingTaskId, setStartingTaskId] = useState(null);
 
   const fetchAll = useCallback(async () => {
     try {
@@ -89,12 +90,16 @@ export default function Dashboard() {
   };
 
   const handleStartTimer = async (taskId) => {
+    if (startingTaskId) return;
     setError("");
+    setStartingTaskId(taskId);
     try {
       await api.post(`/timelogs/start/${taskId}`);
       await fetchAll();
     } catch (err) {
       setError(err.response?.data?.message || "Could not start timer");
+    } finally {
+      setStartingTaskId(null);
     }
   };
 
@@ -212,6 +217,8 @@ export default function Dashboard() {
                   key={task._id}
                   task={task}
                   activeLog={activeLogByTaskId.get(task._id)}
+                  hasActiveTimer={activeLogs.length > 0}
+                  isStarting={startingTaskId === task._id}
                   onStartTimer={handleStartTimer}
                   onStopTimer={handleStopTimer}
                   onUpdateTask={handleUpdateTask}

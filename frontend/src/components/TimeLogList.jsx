@@ -31,27 +31,42 @@ export default function TimeLogList({
   const [editingId, setEditingId] = useState(null);
   const [editStart, setEditStart] = useState("");
   const [editEnd, setEditEnd] = useState("");
+  const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const startEditing = (log) => {
     setEditingId(log._id);
     setEditStart(toLocalInputValue(log.startTime));
     setEditEnd(toLocalInputValue(log.endTime));
+    setEditError("");
   };
 
   const cancelEditing = () => {
     setEditingId(null);
     setEditStart("");
     setEditEnd("");
+    setEditError("");
   };
 
   const handleSave = async (logId) => {
     if (!onUpdateLog) return;
+    if (!editStart || !editEnd) {
+      setEditError("Both start and end times are required.");
+      return;
+    }
+    const startDate = new Date(editStart);
+    const endDate = new Date(editEnd);
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+      setEditError("Please enter valid start and end dates.");
+      return;
+    }
+
+    setEditError("");
     setSaving(true);
     try {
       const ok = await onUpdateLog(logId, {
-        startTime: new Date(editStart).toISOString(),
-        endTime: new Date(editEnd).toISOString(),
+        startTime: startDate.toISOString(),
+        endTime: endDate.toISOString(),
       });
       if (ok) cancelEditing();
     } finally {
@@ -66,6 +81,12 @@ export default function TimeLogList({
           Time Logs {totalLogs > 0 ? `(${logs.length} of ${totalLogs})` : ""}
         </h2>
       </div>
+
+      {editError && (
+        <div className="mb-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+          {editError}
+        </div>
+      )}
 
       {logs.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-500">
