@@ -17,6 +17,10 @@ export const startTimer = asyncHandler(async (req, res) => {
     res.status(403);
     throw new Error("Forbidden: you do not own this task");
   }
+  if (task.status === "Completed") {
+    res.status(400);
+    throw new Error("Cannot start timer on a completed task");
+  }
 
   // Prevent duplicate active timer on the same task
   const existingForTask = await TimeLog.findOne({

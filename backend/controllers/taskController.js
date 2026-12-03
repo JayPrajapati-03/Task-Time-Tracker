@@ -95,6 +95,24 @@ export const updateTask = asyncHandler(async (req, res) => {
   if (updates.status !== undefined) {
     task.status = updates.status;
     task.completedAt = updates.status === "Completed" ? new Date() : null;
+
+    if (updates.status === "Completed") {
+      const runningLogs = await TimeLog.find({
+        task: task._id,
+        user: req.user._id,
+        endTime: null,
+      });
+
+      const endTime = new Date();
+      for (const log of runningLogs) {
+        log.endTime = endTime;
+        log.durationSeconds = Math.max(
+          1,
+          Math.floor((endTime.getTime() - log.startTime.getTime()) / 1000)
+        );
+        await log.save();
+      }
+    }
   }
 
   const updatedTask = await task.save();
