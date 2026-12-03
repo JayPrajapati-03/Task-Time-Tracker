@@ -42,9 +42,8 @@ cd Task-Time-Tracker
 ```powershell
 cd backend
 npm install
-Copy-Item .env.example .env
 ```
-Fill in `backend/.env` (see Environment Variables below), then start the server:
+Create `backend/.env` manually with the variables listed in the Environment Variables section below, then start the server:
 ```powershell
 npm run dev
 ```
@@ -61,7 +60,7 @@ Open `http://localhost:5173` in your browser.
 
 ## Environment Variables
 
-### `backend/.env` (see [backend/.env.example](backend/.env.example))
+### `backend/.env`
 | Variable | Description |
 | --- | --- |
 | `PORT` | Backend server port (defaults to `5000` if omitted) |
