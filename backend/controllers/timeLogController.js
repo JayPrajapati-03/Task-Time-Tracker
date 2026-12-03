@@ -129,3 +129,59 @@ export const deleteTimeLog = asyncHandler(async (req, res) => {
 
   res.status(200).json({ success: true, message: "Time log deleted" });
 });
+
+// @desc    Update start and end time of a stopped time log
+// @route   PUT /api/timelogs/:logId
+// @access  Private
+export const updateTimeLog = asyncHandler(async (req, res) => {
+  const timeLog = await TimeLog.findById(req.params.logId);
+
+  if (!timeLog) {
+    res.status(404);
+    throw new Error("Time log not found");
+  }
+  if (timeLog.user.toString() !== req.user._id.toString()) {
+    res.status(403);
+    throw new Error("Forbidden: you do not own this time log");
+  }
+  if (timeLog.endTime === null) {
+    res.status(400);
+    throw new Error("Running time logs cannot be edited");
+  }
+
+  const { startTime, endTime } = req.body;
+  if (!startTime || !endTime) {
+    res.status(400);
+    throw new Error("Both startTime and endTime are required");
+  }
+
+  const parsedStart = new Date(startTime);
+  const parsedEnd = new Date(endTime);
+
+  if (Number.isNaN(parsedStart.getTime()) || Number.isNaN(parsedEnd.getTime())) {
+    res.status(400);
+    throw new Error("Invalid startTime or endTime date");
+  }
+
+  const now = new Date();
+  if (parsedStart > now || parsedEnd > now) {
+    res.status(400);
+    throw new Error("Start and end times cannot be in the future");
+  }
+
+  if (parsedEnd <= parsedStart) {
+    res.status(400);
+    throw new Error("End time must be after start time");
+  }
+
+  timeLog.startTime = parsedStart;
+  timeLog.endTime = parsedEnd;
+  timeLog.durationSeconds = Math.max(
+    1,
+    Math.floor((parsedEnd.getTime() - parsedStart.getTime()) / 1000)
+  );
+
+  await timeLog.save();
+
+  res.status(200).json({ success: true, timeLog });
+});

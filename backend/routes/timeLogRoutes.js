@@ -5,6 +5,7 @@ import {
   getTimeLogs,
   getActiveTimers,
   deleteTimeLog,
+  updateTimeLog,
 } from "../controllers/timeLogController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -16,6 +17,7 @@ router.get("/", getTimeLogs);
 router.get("/active", getActiveTimers);
 router.post("/start/:taskId", startTimer);
 router.post("/stop/:logId", stopTimer);
+router.put("/:logId", updateTimeLog);
 router.delete("/:logId", deleteTimeLog);
 
 export default router;

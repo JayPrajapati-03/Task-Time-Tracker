@@ -91,6 +91,18 @@ export default function Dashboard() {
     }
   };
 
+  const handleUpdateLog = async (logId, updates) => {
+    setError("");
+    try {
+      await api.put(`/timelogs/${logId}`, updates);
+      await fetchAll();
+      return true;
+    } catch (err) {
+      setError(err.response?.data?.message || "Could not update time log");
+      return false;
+    }
+  };
+
   const handleDeleteLog = async (logId) => {
     setError("");
     try {
@@ -174,7 +186,7 @@ export default function Dashboard() {
           )}
         </section>
 
-        <TimeLogList logs={logs} onDeleteLog={handleDeleteLog} />
+        <TimeLogList logs={logs} onUpdateLog={handleUpdateLog} onDeleteLog={handleDeleteLog} />
       </main>
     </div>
   );
