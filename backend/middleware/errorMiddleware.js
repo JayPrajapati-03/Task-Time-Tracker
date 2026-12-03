@@ -21,7 +21,8 @@ export const errorHandler = (err, req, res, next) => {
 
   if (err.name === "ZodError") {
     statusCode = 400;
-    message = err.errors.map((e) => `${e.path.join(".")}: ${e.message}`).join(", ");
+    const issues = err.issues || err.errors || [];
+    message = issues.map((e) => `${e.path.join(".")}: ${e.message}`).join(", ");
   }
 
   res.status(statusCode).json({
