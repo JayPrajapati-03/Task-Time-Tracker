@@ -196,7 +196,7 @@ export default function Dashboard() {
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold">Your Tasks ({filteredTasks.length})</h2>
-            <div className="flex flex-wrap gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/80">
+            <div className="flex flex-wrap gap-1.5">
               {STATUS_TABS.map((tab) => {
                 const count =
                   tab === "All"
@@ -207,10 +207,10 @@ export default function Dashboard() {
                   <button
                     key={tab}
                     onClick={() => setStatusFilter(tab)}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                    className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
                       active
-                        ? "bg-white text-indigo-600 shadow-sm dark:bg-slate-800 dark:text-indigo-400"
-                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                        ? "bg-indigo-600 text-white"
+                        : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                     }`}
                   >
                     {tab} ({count})
