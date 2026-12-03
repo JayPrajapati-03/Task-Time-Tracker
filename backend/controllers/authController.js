@@ -1,4 +1,5 @@
 import { z } from "zod";
+import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import generateToken from "../utils/generateToken.js";
@@ -89,4 +90,32 @@ export const getMe = asyncHandler(async (req, res) => {
       email: req.user.email,
     },
   });
+});
+
+// @desc    Check current session silently (returns user: null instead of 401)
+// @route   GET /api/auth/session
+// @access  Public
+export const getSession = asyncHandler(async (req, res) => {
+  const token = req.cookies?.jwt;
+  if (!token) {
+    return res.status(200).json({ success: true, user: null });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.userId).select("-password");
+    if (!user) {
+      return res.status(200).json({ success: true, user: null });
+    }
+    return res.status(200).json({
+      success: true,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    });
+  } catch {
+    return res.status(200).json({ success: true, user: null });
+  }
 });
