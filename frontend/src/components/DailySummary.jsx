@@ -5,6 +5,7 @@ import { formatDuration } from "../utils/formatTime";
 export default function DailySummary({ summary, activeLogs = [] }) {
   const [now, setNow] = useState(() => Date.now());
   const [fetchedAt, setFetchedAt] = useState(() => Date.now());
+  const [activeListTab, setActiveListTab] = useState("completed");
 
   useEffect(() => {
     const t = Date.now();
@@ -69,18 +70,24 @@ export default function DailySummary({ summary, activeLogs = [] }) {
 
   const groups = [
     {
+      id: "completed",
+      label: "Completed",
       title: "Completed Today",
       items: summary.completedTodayTasks || [],
       empty: "No tasks completed today.",
       dot: "bg-accent-mint",
     },
     {
+      id: "inprogress",
+      label: "In Progress",
       title: "In Progress",
       items: summary.inProgressTasks || [],
       empty: "No tasks in progress.",
       dot: "bg-accent-violet",
     },
     {
+      id: "pending",
+      label: "Pending",
       title: "Pending",
       items: summary.pendingTasks || [],
       empty: "No pending tasks.",
@@ -88,8 +95,11 @@ export default function DailySummary({ summary, activeLogs = [] }) {
     },
   ];
 
+  const selectedGroup =
+    groups.find((g) => g.id === activeListTab) || groups[0];
+
   return (
-    <aside className="space-y-4">
+    <aside className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-[11px] font-semibold uppercase tracking-wider text-cockpit-muted">
           Today&apos;s Progress
@@ -97,22 +107,22 @@ export default function DailySummary({ summary, activeLogs = [] }) {
       </div>
 
       {/* 2x2 Metric Grid */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2.5">
         {metrics.map((m) => {
           const Icon = m.icon;
           return (
             <div
               key={m.label}
-              className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3.5 shadow-[0_1px_2px_rgba(26,22,20,0.03)]"
+              className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3 shadow-[0_1px_2px_rgba(26,22,20,0.03)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-cockpit-muted">{m.label}</span>
                 <Icon className={`h-3.5 w-3.5 shrink-0 ${m.iconColor}`} />
               </div>
               <p
-                className={`mt-2 tabular-nums text-cockpit-text ${
+                className={`mt-1.5 tabular-nums text-cockpit-text ${
                   m.mono
-                    ? "font-mono text-lg font-semibold"
+                    ? "font-mono text-base font-semibold"
                     : "font-serif text-2xl leading-none"
                 }`}
               >
@@ -124,24 +134,24 @@ export default function DailySummary({ summary, activeLogs = [] }) {
       </div>
 
       {/* Daily Goal Ring Card */}
-      <div className="flex items-center justify-between gap-4 rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-4 shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
+      <div className="flex items-center justify-between gap-4 rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface px-4 py-3 shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
         <div>
           <span className="block text-[10px] font-semibold uppercase tracking-wider text-cockpit-muted">
             Daily Goal
           </span>
-          <p className="mt-0.5 font-serif text-2xl leading-tight text-cockpit-text">
+          <p className="mt-0.5 font-serif text-xl leading-tight text-cockpit-text">
             {completedCount} / {totalGoalTasks}{" "}
-            <span className="font-sans text-sm font-normal text-cockpit-muted">
+            <span className="font-sans text-xs font-normal text-cockpit-muted">
               tasks
             </span>
           </p>
-          <p className="mt-1 text-xs font-medium text-accent-mint">
+          <p className="mt-0.5 text-xs font-medium text-accent-mint">
             {goalPct}% completed today
           </p>
         </div>
 
-        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-          <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56">
+        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+          <svg className="h-12 w-12 -rotate-90" viewBox="0 0 56 56">
             <circle
               cx="28"
               cy="28"
@@ -163,7 +173,7 @@ export default function DailySummary({ summary, activeLogs = [] }) {
               className="transition-all duration-300"
             />
           </svg>
-          <span className="absolute font-mono text-[11px] font-semibold tabular-nums text-cockpit-text">
+          <span className="absolute font-mono text-[10px] font-semibold tabular-nums text-cockpit-text">
             {goalPct}%
           </span>
         </div>
@@ -171,15 +181,15 @@ export default function DailySummary({ summary, activeLogs = [] }) {
 
       {/* Today's Timeline */}
       {summary.tasksWorkedOnToday.length > 0 && (
-        <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-4 shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
-          <h3 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-cockpit-muted">
+        <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface px-4 py-3 shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
+          <h3 className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-cockpit-muted">
             Today&apos;s Timeline
           </h3>
-          <div className="divide-y divide-cockpit-border">
+          <div className="max-h-24 divide-y divide-cockpit-border overflow-y-auto">
             {summary.tasksWorkedOnToday.map((item) => (
               <div
                 key={item._id}
-                className="flex items-center justify-between gap-3 py-2 text-xs"
+                className="flex items-center justify-between gap-3 py-1.5 text-xs"
               >
                 <span className="flex min-w-0 flex-1 items-center gap-2 font-medium text-cockpit-text">
                   <span
@@ -200,31 +210,42 @@ export default function DailySummary({ summary, activeLogs = [] }) {
         </div>
       )}
 
-      {/* Status Lists (compact single card) */}
-      <div className="divide-y divide-cockpit-border rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
-        {groups.map((group) => (
-          <div key={group.title} className="px-4 py-3">
-            <h3 className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-cockpit-muted">
-              {group.title} ({group.items.length})
-            </h3>
-            {group.items.length === 0 ? (
-              <p className="text-xs text-cockpit-muted">{group.empty}</p>
-            ) : (
-              <ul className="space-y-1">
-                {group.items.map((task) => (
-                  <li key={task._id} className="flex items-center gap-2 text-xs">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${group.dot}`}
-                    />
-                    <span className="truncate text-cockpit-text">
-                      {task.title}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
+      {/* Tabbed Status Lists (compact, zero vertical bloat) */}
+      <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3.5 shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
+        <div className="mb-2.5 flex flex-wrap gap-1 border-b border-cockpit-border pb-2">
+          {groups.map((group) => {
+            const active = selectedGroup.id === group.id;
+            return (
+              <button
+                key={group.id}
+                type="button"
+                onClick={() => setActiveListTab(group.id)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors duration-cockpit ${
+                  active
+                    ? "bg-accent-violet text-white"
+                    : "text-cockpit-muted hover:bg-cockpit-raised hover:text-cockpit-text"
+                }`}
+              >
+                {group.label} ({group.items.length})
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedGroup.items.length === 0 ? (
+          <p className="text-xs text-cockpit-muted">{selectedGroup.empty}</p>
+        ) : (
+          <ul className="max-h-24 space-y-1.5 overflow-y-auto">
+            {selectedGroup.items.map((task) => (
+              <li key={task._id} className="flex items-center gap-2 text-xs">
+                <span
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${selectedGroup.dot}`}
+                />
+                <span className="truncate text-cockpit-text">{task.title}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </aside>
   );

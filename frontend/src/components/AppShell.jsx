@@ -25,9 +25,9 @@ export default function AppShell({
   children,
 }) {
   return (
-    <div className="min-h-screen bg-cockpit-bg text-cockpit-text md:flex">
-      {/* Desktop Left Sidebar (240px) */}
-      <aside className="hidden w-[240px] shrink-0 flex-col justify-between border-r border-cockpit-border bg-cockpit-raised p-4 md:sticky md:top-0 md:flex md:h-screen">
+    <div className="min-h-screen bg-cockpit-bg text-cockpit-text md:flex md:h-screen md:overflow-hidden">
+      {/* Desktop Left Sidebar (240px, locked) */}
+      <aside className="hidden h-full w-[240px] shrink-0 flex-col justify-between border-r border-cockpit-border bg-cockpit-raised p-4 md:flex">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent-violet text-white">
@@ -114,18 +114,10 @@ export default function AppShell({
         )}
       </header>
 
-      {/* Main Content Area (up to 1280px) */}
-      <div className="min-w-0 flex-1 pb-20 md:pb-8">
-        <div className="mx-auto max-w-[1280px] space-y-6 px-4 py-4 sm:px-6 sm:py-6">
-          {(activeLog || activeTab !== "tasks") && (
-            <PersistentTimerBar
-              activeLog={activeLog}
-              onStopTimer={onStopTimer}
-              onInviteFocus={
-                activeTab !== "tasks" ? () => onTabChange("tasks") : undefined
-              }
-            />
-          )}
+      {/* Main Content Area (up to 1280px, independent scroll on desktop) */}
+      <div className="min-w-0 flex-1 pb-20 md:h-screen md:overflow-y-auto md:pb-6">
+        <div className="mx-auto max-w-[1280px] space-y-4 px-4 py-4 sm:px-6 sm:py-5">
+          <PersistentTimerBar activeLog={activeLog} onStopTimer={onStopTimer} />
           {children}
         </div>
       </div>
