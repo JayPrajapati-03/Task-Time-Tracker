@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
+  ChevronDown,
   Clock,
   MoreVertical,
   Pencil,
@@ -11,11 +12,23 @@ import {
 } from "lucide-react";
 import { formatDuration } from "../utils/formatTime";
 
-const statusBadgeStyles = {
-  Pending: "border-[#EAD9CE] bg-[#FDF7F3] text-[#B8421B]",
-  "In Progress": "border-[#D8DDF5] bg-[#F4F6FD] text-[#3B5BDB]",
-  Completed: "border-[#CBEBD9] bg-[#F2FBF6] text-[#0E9F6E]",
-};
+const STATUS_OPTIONS = [
+  {
+    value: "Pending",
+    badge: "border-[#EAD9CE] bg-[#FDF7F3] text-[#B8421B]",
+    dot: "bg-[#B8421B]",
+  },
+  {
+    value: "In Progress",
+    badge: "border-[#D8DDF5] bg-[#F4F6FD] text-[#3B5BDB]",
+    dot: "bg-[#3B5BDB]",
+  },
+  {
+    value: "Completed",
+    badge: "border-[#CBEBD9] bg-[#F2FBF6] text-[#0E9F6E]",
+    dot: "bg-[#0E9F6E]",
+  },
+];
 
 export default function TaskCard({
   task,
@@ -29,9 +42,25 @@ export default function TaskCard({
 }) {
   const [elapsed, setElapsed] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editTitle, setEditTitle] = useState(task.title);
   const [editDesc, setEditDesc] = useState(task.description || "");
+  const statusRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (statusRef.current && !statusRef.current.contains(e.target)) {
+        setStatusOpen(false);
+      }
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
 
   useEffect(() => {
     if (!activeLog) {
@@ -119,22 +148,66 @@ export default function TaskCard({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              <select
-                value={task.status}
-                onChange={(e) =>
-                  onUpdateTask(task._id, { status: e.target.value })
-                }
-                aria-label={`Change status for ${task.title}`}
-                className={`min-h-[32px] rounded-full border px-3 py-1 text-xs font-medium focus:border-accent-violet focus:outline-none ${
-                  statusBadgeStyles[task.status]
-                }`}
-              >
-                <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
+              {/* Custom Status Dropdown */}
+              <div ref={statusRef} className="relative">
+                {(() => {
+                  const currentStatus =
+                    STATUS_OPTIONS.find((s) => s.value === task.status) ||
+                    STATUS_OPTIONS[0];
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => setStatusOpen((o) => !o)}
+                      aria-label={`Change status for ${task.title}`}
+                      aria-expanded={statusOpen}
+                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-opacity duration-cockpit hover:opacity-90 ${currentStatus.badge}`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${currentStatus.dot}`}
+                      />
+                      <span>{task.status}</span>
+                      <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                    </button>
+                  );
+                })()}
 
-              <div className="relative">
+                {statusOpen && (
+                  <div className="absolute right-0 z-30 mt-1.5 w-40 rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-1 shadow-lg">
+                    {STATUS_OPTIONS.map((opt) => {
+                      const selected = opt.value === task.status;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setStatusOpen(false);
+                            if (!selected) {
+                              onUpdateTask(task._id, { status: opt.value });
+                            }
+                          }}
+                          className={`flex w-full items-center justify-between rounded-cockpit px-2.5 py-2 text-xs font-medium transition-colors duration-cockpit ${
+                            selected
+                              ? "bg-cockpit-raised text-cockpit-text"
+                              : "text-cockpit-muted hover:bg-cockpit-raised/70 hover:text-cockpit-text"
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              className={`h-2 w-2 rounded-full ${opt.dot}`}
+                            />
+                            {opt.value}
+                          </span>
+                          {selected && (
+                            <Check className="h-3.5 w-3.5 text-accent-violet" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div ref={menuRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((o) => !o)}
@@ -146,10 +219,7 @@ export default function TaskCard({
                 </button>
 
                 {menuOpen && (
-                  <div
-                    onMouseLeave={() => setMenuOpen(false)}
-                    className="absolute right-0 z-20 mt-1 w-36 rounded-cockpit border border-cockpit-border bg-cockpit-surface p-1 shadow-lg"
-                  >
+                  <div className="absolute right-0 z-30 mt-1.5 w-36 rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-1 shadow-lg">
                     <button
                       type="button"
                       onClick={() => {
