@@ -21,6 +21,8 @@ A full-stack MERN application for managing personal tasks, tracking work session
 - **Real-Time Time Tracking:** Start and stop timers on tasks with a live `HH:MM:SS` counter that persists across page reloads. Enforces a single running timer per user (API + MongoDB partial unique index) and auto-stops a running timer when a task is marked `Completed`.
 - **Time Logs:** Paginated time log history (`Load more`), inline editing of start/end times (with validation and duration recalculation), and deletion with confirmation.
 - **Daily Summary:** Timezone-aware daily summary showing total time tracked today (live-updating while a timer runs), midnight-overlapping session handling, tasks worked on today, and task lists for Completed Today, In Progress, and Pending.
+- **Weekly Summary & Chart:** Timezone-aware last 7 days bar chart (built with Tailwind CSS) showing daily tracked time, weekly total, and daily average, splitting sessions across midnight and including running timers.
+- **Long-Running Timer Reminder:** Displays a warning banner with a one-click **Stop Timer** button when a timer has been running for more than 2 hours.
 - **Responsive UI & Dark Mode:** Mobile stacked cards for time logs (`< 768px`), table view on tablet/desktop, and automatic light/dark theme via `prefers-color-scheme` (`darkMode: "media"`).
 
 ## Tech Stack
@@ -103,12 +105,12 @@ Open `http://localhost:5173` in your browser.
 
 ### Summary (`/api/summary`, Protected)
 - `GET /api/summary/daily?tzOffsetMinutes=-330` — Current-day summary using client timezone offset
+- `GET /api/summary/weekly?tzOffsetMinutes=-330` — Last 7 days productivity summary using client timezone offset
 
 ## Known Limitations
 
 - No automated unit or integration tests are included yet.
 - Rate limiting, CSRF token middleware, and `trust proxy` configuration are not yet added.
-- Weekly productivity chart and long-running timer reminders are not yet implemented.
 - Dark mode follows the OS/browser `prefers-color-scheme` setting (`darkMode: "media"`), with no manual toggle button.
 - AI task enhancement requires a valid `GEMINI_API_KEY`; without it (or on timeout/API failure), it falls back to basic title formatting.
 
