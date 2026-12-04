@@ -7,6 +7,7 @@ import TaskForm from "../components/TaskForm";
 import TaskCard from "../components/TaskCard";
 import DailySummary from "../components/DailySummary";
 import WeeklySummary from "../components/WeeklySummary";
+import InsightsOverview from "../components/InsightsOverview";
 import TimeLogList from "../components/TimeLogList";
 import Toast from "../components/ui/Toast";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
@@ -306,13 +307,15 @@ export default function Dashboard() {
           <div className="space-y-4">
             {/* Editorial Greeting Header */}
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div>
                 <h1 className="font-serif text-3xl tracking-tight text-cockpit-text sm:text-4xl">
                   {getGreeting()}, {firstName}
                 </h1>
-                <span className="text-sm text-cockpit-muted">
-                  &mdash; {inQueueCount} {inQueueCount === 1 ? "task" : "tasks"} left in your queue
-                </span>
+                <p className="mt-0.5 text-xs text-cockpit-muted">
+                  {inQueueCount === 0
+                    ? "All caught up for today"
+                    : `${inQueueCount} ${inQueueCount === 1 ? "task" : "tasks"} left in your queue`}
+                </p>
               </div>
               <span className="inline-flex w-fit items-center rounded-full border border-cockpit-border bg-cockpit-surface px-3.5 py-1 text-xs font-medium text-cockpit-muted">
                 {formatTodayPill()}
@@ -436,9 +439,9 @@ export default function Dashboard() {
         )}
 
         {activeTab === "insights" && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             <WeeklySummary weekly={weeklySummary} />
-            <DailySummary summary={summary} activeLogs={activeLogs} />
+            <InsightsOverview tasks={tasks} />
           </div>
         )}
       </AppShell>
