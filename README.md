@@ -4,15 +4,9 @@ A full-stack MERN application for managing personal tasks, tracking work session
 
 ## Live Demo & Test Account
 
-- **Live Frontend:** `[TODO: Add deployed frontend URL]`
-- **Live Backend API:** `[TODO: Add deployed backend health URL]`
-- **Test Login:** `[TODO: Add demo email / password]`
-
-## Screenshots
-
-- `[TODO: Add screenshot of Login / Register page]`
-- `[TODO: Add screenshot of Dashboard & Daily Summary]`
-- `[TODO: Add screenshot of Mobile view]`
+- **Live Frontend:** https://task-time-tracker-seven.vercel.app
+- **Live Backend API:** https://task-time-tracker-uzzq.onrender.com/api/health
+- **Test Login:** `prajapatijay4556@gmail.com` / `Jay@4556`
 
 ## Features
 
@@ -110,8 +104,8 @@ Open `http://localhost:5173` in your browser.
 ## Known Limitations
 
 - No automated unit or integration tests are included yet.
-- Rate limiting, CSRF token middleware, and `trust proxy` configuration are not yet added.
-- Dark mode follows the OS/browser `prefers-color-scheme` setting (`darkMode: "media"`), with no manual toggle button.
+- Rate limiting and CSRF token middleware are not yet added.
+- Render free-tier backend spins down after inactivity, so the first request after idle may take ~30–50 seconds.
 - AI task enhancement requires a valid `GEMINI_API_KEY`; without it (or on timeout/API failure), it falls back to basic title formatting.
 
 ## How I Used AI
