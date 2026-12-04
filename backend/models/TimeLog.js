@@ -6,7 +6,6 @@ const timeLogSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
     task: {
       type: mongoose.Schema.Types.ObjectId,
