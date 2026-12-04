@@ -8,108 +8,107 @@ import {
   EyeOff,
   Lock,
   Mail,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-function AuthProductPreview() {
+function AuthShowcase({ badge, headlineStart, headlineItalic, headlineEnd, subtitle }) {
   return (
-    <div className="relative hidden flex-col justify-between overflow-hidden border-r border-cockpit-border bg-[#F3F4FA] bg-[radial-gradient(#D5DAE8_1px,transparent_1px)] [background-size:22px_22px] p-10 lg:flex xl:p-14">
-      <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-accent-violet/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-accent-mint/15 blur-3xl" />
+    <div className="relative hidden flex-col justify-between overflow-hidden bg-[#151210] p-10 text-[#F5F2EE] lg:flex xl:p-14">
+      <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#B8421B]/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#B8421B]/10 blur-3xl" />
 
-      <div className="relative flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-cockpit-lg bg-accent-violet text-white">
-          <Clock className="h-5 w-5" />
-        </div>
-        <div>
-          <span className="block text-base font-bold tracking-tight text-cockpit-text">
-            PulseTrack
-          </span>
-          <span className="block text-xs text-cockpit-muted">Focus Cockpit</span>
+      <div className="relative flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#B8421B] text-white">
+            <Clock className="h-5 w-5" />
+          </div>
+          <div>
+            <span className="block text-sm font-semibold tracking-tight text-white">
+              PulseTrack
+            </span>
+            <span className="block text-xs text-[#9C948C]">Focus Cockpit</span>
+          </div>
         </div>
       </div>
 
       <div className="relative my-auto space-y-6 py-8">
         <div className="space-y-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-violet/30 bg-accent-violet/10 px-3 py-1 text-xs font-medium text-accent-violet">
-            <Sparkles className="h-3.5 w-3.5" />
-            Calm productivity, built for deep work
-          </span>
-          <h1 className="text-3xl font-bold leading-tight tracking-tight text-cockpit-text xl:text-4xl">
-            Time is the hero.
-            <br />
-            See what matters today.
+          <h1
+            style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+            className="text-4xl leading-[1.08] tracking-tight text-white xl:text-[46px]"
+          >
+            {headlineStart}{" "}
+            <em className="italic text-[#C8532B]">{headlineItalic}</em>
+            {headlineEnd}
           </h1>
-          <p className="max-w-md text-sm leading-relaxed text-cockpit-muted">
-            Capture tasks in plain English, track sessions with a persistent
-            real-time timer, and review daily &amp; weekly progress at a glance.
+          <p className="max-w-md text-sm leading-relaxed text-[#9C948C]">
+            {subtitle}
           </p>
         </div>
 
-        {/* CSS Product Preview Mockup */}
-        <div className="max-w-lg space-y-3 rounded-cockpit-lg border border-cockpit-border bg-white/90 p-4 shadow-[0_12px_40px_rgba(15,20,32,0.08)] backdrop-blur-sm">
-          <div className="flex items-center justify-between rounded-cockpit border border-accent-mint/40 bg-cockpit-surface px-3.5 py-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-accent-mint" />
-              <div>
-                <span className="block text-[10px] uppercase tracking-wider text-cockpit-muted">
-                  Active Session
-                </span>
-                <span className="block text-xs font-semibold text-cockpit-text">
-                  Follow up with UI Designer
-                </span>
-              </div>
+        <div className="max-w-lg space-y-3.5 rounded-2xl border border-[#2D2621] bg-[#1C1815]/95 p-5 shadow-2xl">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#34D399]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
+                Active Session
+              </span>
+              <p className="mt-0.5 text-sm font-semibold text-white">
+                Follow up with UI Designer
+              </p>
             </div>
-            <span className="font-mono text-base font-bold tabular-nums text-accent-mint">
+            <span className="font-mono text-xl font-semibold tabular-nums text-white">
               00:42:18
             </span>
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between rounded-cockpit border border-cockpit-border bg-cockpit-surface px-3.5 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-accent-violet/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent-violet">
+            <div className="flex items-center justify-between rounded-xl border border-[#2E2722] bg-[#241F1B] px-3.5 py-2.5">
+              <div className="flex items-center gap-2.5">
+                <span className="rounded bg-[#B8421B] px-1.5 py-0.5 text-[10px] font-bold text-white">
                   AI
                 </span>
-                <span className="text-xs font-medium text-cockpit-text">
+                <span className="text-xs font-medium text-[#EAE4DD]">
                   Review sprint pull requests
                 </span>
               </div>
-              <span className="font-mono text-xs tabular-nums text-cockpit-muted">
+              <span className="font-mono text-xs tabular-nums text-[#9C948C]">
                 01:15:00
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-cockpit border border-cockpit-border bg-cockpit-surface px-3.5 py-2.5">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-accent-mint" />
-                <span className="text-xs font-medium text-cockpit-muted line-through">
+
+            <div className="flex items-center justify-between rounded-xl border border-[#2E2722] bg-[#241F1B] px-3.5 py-2.5">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#34D399]" />
+                <span className="text-xs font-medium text-[#EAE4DD]">
                   Prepare client wireframe feedback
                 </span>
               </div>
-              <span className="font-mono text-xs tabular-nums text-cockpit-muted">
+              <span className="font-mono text-xs tabular-nums text-[#9C948C]">
                 00:35:10
               </span>
             </div>
           </div>
 
-          <div className="flex items-end justify-between gap-2 rounded-cockpit border border-cockpit-border bg-cockpit-surface px-3.5 py-3">
-            <div className="space-y-0.5">
-              <span className="block text-[10px] uppercase tracking-wider text-cockpit-muted">
+          <div className="flex items-end justify-between gap-4 border-t border-[#2D2621] pt-3">
+            <div>
+              <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#8C837A]">
                 Weekly Focus
               </span>
-              <span className="block font-mono text-sm font-bold tabular-nums text-cockpit-text">
+              <span
+                style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+                className="block text-2xl leading-tight text-white"
+              >
                 18h 24m
               </span>
             </div>
             <div className="flex h-10 items-end gap-1.5">
-              {[35, 60, 45, 80, 55, 70, 95].map((pct, i) => (
+              {[35, 50, 40, 75, 55, 95, 45].map((pct, i) => (
                 <div
                   key={i}
                   style={{ height: `${pct}%` }}
-                  className={`w-2.5 rounded-t ${
-                    i === 6 ? "bg-accent-violet" : "bg-accent-violet/35"
-                  }`}
+                  className={`w-2 rounded-sm ${i === 5 || i === 3 ? "bg-[#C8532B]" : "bg-[#3A322C]"
+                    }`}
                 />
               ))}
             </div>
@@ -117,7 +116,7 @@ function AuthProductPreview() {
         </div>
       </div>
 
-      <p className="relative text-xs text-cockpit-muted">
+      <p className="relative text-xs text-[#8C837A]">
         Secure cookie auth &bull; AI task structuring &bull; Real-time tracking
       </p>
     </div>
@@ -148,112 +147,123 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-cockpit-bg text-cockpit-text lg:grid-cols-2">
-      <AuthProductPreview />
+    <div className="grid min-h-screen grid-cols-1 bg-[#FAF8F5] text-[#1A1614] lg:grid-cols-2">
+      <AuthShowcase
+        badge="Calm productivity workspace"
+        headlineStart="Time is the hero."
+        headlineItalic="Focus"
+        headlineEnd=" on what matters."
+        subtitle="Capture tasks in plain English, track sessions with a persistent timer, and review your daily & weekly progress."
+      />
 
-      <div className="flex flex-col items-center justify-center px-4 py-8 sm:px-8">
-        <div className="w-full max-w-md space-y-6">
+      <div className="flex flex-col items-center justify-center px-5 py-10 sm:px-10 lg:pr-16 xl:pr-24">
+        <div className="w-full max-w-[330px] space-y-5">
           <div className="flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-cockpit bg-accent-violet text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#B8421B] text-white">
               <Clock className="h-4 w-4" />
             </div>
             <span className="text-base font-bold tracking-tight">PulseTrack</span>
           </div>
 
-          <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-6 shadow-[0_8px_30px_rgba(15,20,32,0.06)] sm:p-8">
+          <div className="rounded-2xl border border-[#EAE4DD] bg-white p-6 shadow-[0_8px_30px_rgba(26,22,20,0.06)] sm:p-8">
             <div className="mb-6">
-              <h2 className="text-2xl font-bold tracking-tight">Welcome back</h2>
-              <p className="mt-1 text-sm text-cockpit-muted">
+              <h2
+                style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+                className="text-3xl tracking-tight text-[#1A1614]"
+              >
+                Welcome back
+              </h2>
+              <p className="mt-1 text-xs text-[#6E6760]">
                 Sign in to open your Focus Cockpit.
               </p>
             </div>
 
-            {error && (
-              <div
-                role="alert"
-                className="mb-4 rounded-cockpit border border-accent-danger/40 bg-accent-danger/10 p-3 text-sm text-accent-danger"
-              >
-                {error}
-              </div>
-            )}
+          {error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 p-3 text-sm text-[#B91C1C]"
+            >
+              {error}
+            </div>
+          )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="login-email"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-cockpit-muted"
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label
+                htmlFor="login-email"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#6E6760]"
+              >
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9C948C]" />
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="jay@pulsetrack.io"
+                  className="h-10 w-full rounded-lg border border-[#E5E0D8] bg-[#FAF8F5]/60 py-2 pl-9 pr-3 text-sm text-[#1A1614] placeholder:text-[#9C948C] transition-all duration-150 focus:border-[#B8421B] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#B8421B]/10"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="login-password"
+                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#6E6760]"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9C948C]" />
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-10 w-full rounded-lg border border-[#E5E0D8] bg-[#FAF8F5]/60 py-2 pl-9 pr-10 text-sm text-[#1A1614] placeholder:text-[#9C948C] transition-all duration-150 focus:border-[#B8421B] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#B8421B]/10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#8C837A] transition-colors hover:text-[#1A1614]"
                 >
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cockpit-muted" />
-                  <input
-                    id="login-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="min-h-[44px] w-full rounded-cockpit border border-cockpit-border bg-white py-2.5 pl-10 pr-3.5 text-sm text-cockpit-text placeholder:text-cockpit-muted transition-all duration-cockpit focus:border-accent-violet focus:outline-none focus:ring-4 focus:ring-accent-violet/10"
-                  />
-                </div>
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="login-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-cockpit-muted"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cockpit-muted" />
-                  <input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="min-h-[44px] w-full rounded-cockpit border border-cockpit-border bg-white py-2.5 pl-10 pr-11 text-sm text-cockpit-text placeholder:text-cockpit-muted transition-all duration-cockpit focus:border-accent-violet focus:outline-none focus:ring-4 focus:ring-accent-violet/10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-cockpit-muted transition-colors duration-cockpit hover:text-cockpit-text"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#B8421B] py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#9E3614] disabled:opacity-50"
+            >
+              {submitting ? "Signing in..." : "Sign In"}
+              {!submitting && <ArrowRight className="h-4 w-4" />}
+            </button>
+          </form>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-cockpit bg-accent-violet py-2.5 text-sm font-semibold text-white transition-colors duration-cockpit hover:bg-accent-violet-hover disabled:opacity-50"
-              >
-                {submitting ? "Signing in..." : "Sign In"}
-                {!submitting && <ArrowRight className="h-4 w-4" />}
-              </button>
-            </form>
-
-            <p className="mt-6 text-center text-sm text-cockpit-muted">
-              Don&apos;t have an account?{" "}
-              <Link
-                to="/register"
-                className="font-semibold text-accent-violet hover:underline"
-              >
-                Sign up
-              </Link>
-            </p>
-          </div>
+          <p className="mt-6 text-center text-xs text-[#6E6760]">
+            Don&apos;t have an account?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-[#B8421B] hover:underline"
+            >
+              Sign up
+            </Link>
+          </p>
         </div>
       </div>
+    </div>
     </div>
   );
 }
