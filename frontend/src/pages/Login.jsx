@@ -14,9 +14,9 @@ import { useAuth } from "../context/AuthContext";
 
 function AuthProductPreview() {
   return (
-    <div className="relative hidden flex-col justify-between overflow-hidden border-r border-cockpit-border bg-cockpit-surface p-10 lg:flex xl:p-14">
+    <div className="relative hidden flex-col justify-between overflow-hidden border-r border-cockpit-border bg-[#F3F4FA] bg-[radial-gradient(#D5DAE8_1px,transparent_1px)] [background-size:22px_22px] p-10 lg:flex xl:p-14">
       <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-accent-violet/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-accent-mint/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-accent-mint/15 blur-3xl" />
 
       <div className="relative flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-cockpit-lg bg-accent-violet text-white">
@@ -48,7 +48,7 @@ function AuthProductPreview() {
         </div>
 
         {/* CSS Product Preview Mockup */}
-        <div className="max-w-lg space-y-3 rounded-cockpit-lg border border-cockpit-border bg-cockpit-bg p-4 shadow-xl">
+        <div className="max-w-lg space-y-3 rounded-cockpit-lg border border-cockpit-border bg-white/90 p-4 shadow-[0_12px_40px_rgba(15,20,32,0.08)] backdrop-blur-sm">
           <div className="flex items-center justify-between rounded-cockpit border border-accent-mint/40 bg-cockpit-surface px-3.5 py-2.5">
             <div className="flex items-center gap-2.5">
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-accent-mint" />
@@ -160,7 +160,7 @@ export default function Login() {
             <span className="text-base font-bold tracking-tight">PulseTrack</span>
           </div>
 
-          <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-6 sm:p-8">
+          <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-6 shadow-[0_8px_30px_rgba(15,20,32,0.06)] sm:p-8">
             <div className="mb-6">
               <h2 className="text-2xl font-bold tracking-tight">Welcome back</h2>
               <p className="mt-1 text-sm text-cockpit-muted">
@@ -194,7 +194,7 @@ export default function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="min-h-[44px] w-full rounded-cockpit border border-cockpit-border bg-cockpit-raised py-2.5 pl-10 pr-3.5 text-sm text-cockpit-text placeholder:text-cockpit-muted transition-colors duration-cockpit focus:border-accent-violet focus:outline-none"
+                    className="min-h-[44px] w-full rounded-cockpit border border-cockpit-border bg-white py-2.5 pl-10 pr-3.5 text-sm text-cockpit-text placeholder:text-cockpit-muted transition-all duration-cockpit focus:border-accent-violet focus:outline-none focus:ring-4 focus:ring-accent-violet/10"
                   />
                 </div>
               </div>
@@ -215,7 +215,7 @@ export default function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="min-h-[44px] w-full rounded-cockpit border border-cockpit-border bg-cockpit-raised py-2.5 pl-10 pr-11 text-sm text-cockpit-text placeholder:text-cockpit-muted transition-colors duration-cockpit focus:border-accent-violet focus:outline-none"
+                    className="min-h-[44px] w-full rounded-cockpit border border-cockpit-border bg-white py-2.5 pl-10 pr-11 text-sm text-cockpit-text placeholder:text-cockpit-muted transition-all duration-cockpit focus:border-accent-violet focus:outline-none focus:ring-4 focus:ring-accent-violet/10"
                   />
                   <button
                     type="button"

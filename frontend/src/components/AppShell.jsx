@@ -52,10 +52,10 @@ export default function AppShell({
                   key={item.id}
                   type="button"
                   onClick={() => onTabChange(item.id)}
-                  className={`flex w-full items-center gap-3 rounded-cockpit px-3 py-2.5 text-sm font-medium transition-colors duration-cockpit ${
+                  className={`flex w-full items-center gap-3 rounded-cockpit px-3 py-2.5 text-sm transition-all duration-cockpit ${
                     isActive
-                      ? "bg-accent-violet/15 text-accent-violet"
-                      : "text-cockpit-muted hover:bg-cockpit-raised hover:text-cockpit-text"
+                      ? "bg-accent-violet/10 font-semibold text-accent-violet shadow-[inset_3px_0_0_0_#7C6CFF]"
+                      : "font-medium text-cockpit-muted hover:bg-cockpit-raised hover:text-cockpit-text"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
