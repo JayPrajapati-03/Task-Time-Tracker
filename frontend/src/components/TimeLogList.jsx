@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Pencil, Trash2, Check, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Check, History, Pencil, Trash2, X } from "lucide-react";
 import { formatDuration } from "../utils/formatTime";
+import EmptyState from "./ui/EmptyState";
 
 const toLocalInputValue = (isoString) => {
   const d = new Date(isoString);
@@ -12,11 +13,24 @@ const toLocalInputValue = (isoString) => {
 
 const formatDateTime = (isoString) =>
   new Date(isoString).toLocaleString([], {
-    year: "numeric",
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+  });
+
+const getDateGroupKey = (isoString) => {
+  const d = new Date(isoString);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+const formatDateGroupLabel = (isoString) =>
+  new Date(isoString).toLocaleDateString([], {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
   });
 
 export default function TimeLogList({
@@ -33,6 +47,27 @@ export default function TimeLogList({
   const [editEnd, setEditEnd] = useState("");
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const groupedLogs = useMemo(() => {
+    const map = new Map();
+    for (const log of logs) {
+      const key = getDateGroupKey(log.startTime);
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          label: formatDateGroupLabel(log.startTime),
+          totalSeconds: 0,
+          items: [],
+        });
+      }
+      const group = map.get(key);
+      group.items.push(log);
+      if (log.endTime) {
+        group.totalSeconds += log.durationSeconds || 0;
+      }
+    }
+    return Array.from(map.values());
+  }, [logs]);
 
   const startEditing = (log) => {
     setEditingId(log._id);
@@ -75,240 +110,281 @@ export default function TimeLogList({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-base font-bold">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-cockpit-muted">
           Time Logs {totalLogs > 0 ? `(${logs.length} of ${totalLogs})` : ""}
         </h2>
       </div>
 
       {editError && (
-        <div className="mb-3 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+        <div
+          role="alert"
+          className="rounded-cockpit border border-accent-danger/40 bg-accent-danger/10 p-3 text-xs font-medium text-accent-danger"
+        >
           {editError}
         </div>
       )}
 
       {logs.length === 0 ? (
-        <p className="py-6 text-center text-sm text-slate-500">
-          No time sessions recorded yet. Click Start on any task!
-        </p>
+        <EmptyState
+          icon={History}
+          title="No time sessions yet"
+          description="Start a timer on any task to record your first focus session."
+        />
       ) : (
-        <>
-          {/* Mobile stacked cards (< 768px) */}
-          <div className="space-y-3 md:hidden">
-            {logs.map((log) => {
-              const isEditing = editingId === log._id;
-              return (
-                <div
-                  key={log._id}
-                  className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="min-w-0 flex-1 break-words text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {log.task?.title || "Deleted Task"}
-                    </p>
-                    <span className="shrink-0 font-mono text-xs font-semibold text-slate-700 dark:text-slate-200">
-                      {log.endTime ? formatDuration(log.durationSeconds) : "Active"}
-                    </span>
-                  </div>
+        <div className="space-y-4">
+          {groupedLogs.map((group) => (
+            <section
+              key={group.key}
+              className="overflow-hidden rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface"
+            >
+              <div className="flex items-center justify-between border-b border-cockpit-border bg-cockpit-raised px-4 py-2.5">
+                <h3 className="text-xs font-semibold text-cockpit-text">
+                  {group.label}
+                </h3>
+                <span className="font-mono text-xs font-semibold tabular-nums text-cockpit-muted">
+                  Daily total: {formatDuration(group.totalSeconds)}
+                </span>
+              </div>
 
-                  {isEditing ? (
-                    <div className="mt-3 space-y-2">
-                      <div>
-                        <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                          Started
-                        </label>
-                        <input
-                          type="datetime-local"
-                          step="1"
-                          value={editStart}
-                          onChange={(e) => setEditStart(e.target.value)}
-                          className="w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                        />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                          Ended
-                        </label>
-                        <input
-                          type="datetime-local"
-                          step="1"
-                          value={editEnd}
-                          onChange={(e) => setEditEnd(e.target.value)}
-                          className="w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mt-2 space-y-1 text-xs text-slate-500 dark:text-slate-400">
-                      <p>Start: {formatDateTime(log.startTime)}</p>
-                      <p>End: {log.endTime ? formatDateTime(log.endTime) : "Running..."}</p>
-                    </div>
-                  )}
-
-                  {log.endTime && (
-                    <div className="mt-2.5 flex justify-end gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
-                      {isEditing ? (
-                        <>
-                          <button
-                            onClick={() => handleSave(log._id)}
-                            disabled={saving}
-                            title="Save changes"
-                            className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
-                          >
-                            <Check className="h-3.5 w-3.5" /> Save
-                          </button>
-                          <button
-                            onClick={cancelEditing}
-                            disabled={saving}
-                            title="Cancel"
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300"
-                          >
-                            <X className="h-3.5 w-3.5" /> Cancel
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          {onUpdateLog && (
-                            <button
-                              onClick={() => startEditing(log)}
-                              title="Edit time log"
-                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                            >
-                              <Pencil className="h-3.5 w-3.5" /> Edit
-                            </button>
-                          )}
-                          {onDeleteLog && (
-                            <button
-                              onClick={() => onDeleteLog(log._id)}
-                              title="Delete time log"
-                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/40"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" /> Delete
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Tablet & Desktop table (>= 768px) */}
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-800">
-                  <th className="pb-2 font-medium">Task</th>
-                  <th className="pb-2 font-medium">Started</th>
-                  <th className="pb-2 font-medium">Ended</th>
-                  <th className="pb-2 text-right font-medium">Duration</th>
-                  <th className="pb-2 text-right font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {logs.map((log) => {
+              {/* Mobile stacked cards (< 768px) */}
+              <div className="divide-y divide-cockpit-border md:hidden">
+                {group.items.map((log) => {
                   const isEditing = editingId === log._id;
                   return (
-                    <tr key={log._id}>
-                      <td className="max-w-[240px] break-words py-2.5 pr-3 font-medium">
-                        {log.task?.title || "Deleted Task"}
-                      </td>
-                      <td className="py-2.5 pr-2 text-xs text-slate-500 dark:text-slate-400">
-                        {isEditing ? (
-                          <input
-                            type="datetime-local"
-                            step="1"
-                            value={editStart}
-                            onChange={(e) => setEditStart(e.target.value)}
-                            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                          />
-                        ) : (
-                          formatDateTime(log.startTime)
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-2 text-xs text-slate-500 dark:text-slate-400">
-                        {isEditing ? (
-                          <input
-                            type="datetime-local"
-                            step="1"
-                            value={editEnd}
-                            onChange={(e) => setEditEnd(e.target.value)}
-                            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                          />
-                        ) : log.endTime ? (
-                          formatDateTime(log.endTime)
-                        ) : (
-                          "Running..."
-                        )}
-                      </td>
-                      <td className="py-2.5 text-right font-mono text-xs font-semibold">
-                        {log.endTime ? formatDuration(log.durationSeconds) : "Active"}
-                      </td>
-                      <td className="py-2.5 text-right">
-                        {log.endTime && (
-                          <div className="inline-flex items-center gap-1">
-                            {isEditing ? (
-                              <>
-                                <button
-                                  onClick={() => handleSave(log._id)}
-                                  disabled={saving}
-                                  title="Save changes"
-                                  className="rounded-md p-1 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
-                                >
-                                  <Check className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  onClick={cancelEditing}
-                                  disabled={saving}
-                                  title="Cancel"
-                                  className="rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                >
-                                  <X className="h-3.5 w-3.5" />
-                                </button>
-                              </>
-                            ) : (
-                              <>
-                                {onUpdateLog && (
-                                  <button
-                                    onClick={() => startEditing(log)}
-                                    title="Edit time log"
-                                    className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                                  >
-                                    <Pencil className="h-3.5 w-3.5" />
-                                  </button>
-                                )}
-                                {onDeleteLog && (
-                                  <button
-                                    onClick={() => onDeleteLog(log._id)}
-                                    title="Delete time log"
-                                    className="rounded-md p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                )}
-                              </>
-                            )}
+                    <div key={log._id} className="p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="min-w-0 flex-1 break-words text-sm font-semibold text-cockpit-text">
+                          {log.task?.title || "Deleted Task"}
+                        </p>
+                        <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-cockpit-text">
+                          {log.endTime
+                            ? formatDuration(log.durationSeconds)
+                            : "Active"}
+                        </span>
+                      </div>
+
+                      {isEditing ? (
+                        <div className="mt-3 space-y-2.5">
+                          <div>
+                            <label className="mb-1 block text-[11px] font-medium text-cockpit-muted">
+                              Started
+                            </label>
+                            <input
+                              type="datetime-local"
+                              step="1"
+                              value={editStart}
+                              onChange={(e) => setEditStart(e.target.value)}
+                              className="min-h-[44px] w-full min-w-0 rounded-cockpit border border-cockpit-border bg-cockpit-raised px-2.5 py-1.5 text-xs text-cockpit-text focus:border-accent-violet focus:outline-none"
+                            />
                           </div>
-                        )}
-                      </td>
-                    </tr>
+                          <div>
+                            <label className="mb-1 block text-[11px] font-medium text-cockpit-muted">
+                              Ended
+                            </label>
+                            <input
+                              type="datetime-local"
+                              step="1"
+                              value={editEnd}
+                              onChange={(e) => setEditEnd(e.target.value)}
+                              className="min-h-[44px] w-full min-w-0 rounded-cockpit border border-cockpit-border bg-cockpit-raised px-2.5 py-1.5 text-xs text-cockpit-text focus:border-accent-violet focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mt-2 space-y-1 text-xs text-cockpit-muted">
+                          <p>Start: {formatDateTime(log.startTime)}</p>
+                          <p>
+                            End:{" "}
+                            {log.endTime
+                              ? formatDateTime(log.endTime)
+                              : "Running..."}
+                          </p>
+                        </div>
+                      )}
+
+                      {log.endTime && (
+                        <div className="mt-3 flex justify-end gap-2 border-t border-cockpit-border pt-2.5">
+                          {isEditing ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleSave(log._id)}
+                                disabled={saving}
+                                className="inline-flex min-h-[44px] items-center gap-1 rounded-cockpit bg-accent-violet px-3.5 py-1.5 text-xs font-semibold text-white"
+                              >
+                                <Check className="h-3.5 w-3.5" /> Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={cancelEditing}
+                                disabled={saving}
+                                className="inline-flex min-h-[44px] items-center gap-1 rounded-cockpit border border-cockpit-border bg-cockpit-raised px-3.5 py-1.5 text-xs font-medium text-cockpit-text"
+                              >
+                                <X className="h-3.5 w-3.5" /> Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              {onUpdateLog && (
+                                <button
+                                  type="button"
+                                  onClick={() => startEditing(log)}
+                                  className="inline-flex min-h-[44px] items-center gap-1 rounded-cockpit px-3 py-1.5 text-xs font-medium text-cockpit-muted hover:bg-cockpit-raised hover:text-cockpit-text"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" /> Edit
+                                </button>
+                              )}
+                              {onDeleteLog && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteLog(log._id)}
+                                  className="inline-flex min-h-[44px] items-center gap-1 rounded-cockpit px-3 py-1.5 text-xs font-medium text-cockpit-muted hover:bg-accent-danger/10 hover:text-accent-danger"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        </>
+              </div>
+
+              {/* Tablet & Desktop table (>= 768px) */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-cockpit-border text-xs text-cockpit-muted">
+                      <th className="px-4 py-2.5 font-medium">Task</th>
+                      <th className="px-4 py-2.5 font-medium">Started</th>
+                      <th className="px-4 py-2.5 font-medium">Ended</th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        Duration
+                      </th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-cockpit-border">
+                    {group.items.map((log) => {
+                      const isEditing = editingId === log._id;
+                      return (
+                        <tr
+                          key={log._id}
+                          className="transition-colors duration-cockpit hover:bg-cockpit-raised/50"
+                        >
+                          <td className="max-w-[260px] break-words px-4 py-3 font-medium text-cockpit-text">
+                            {log.task?.title || "Deleted Task"}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-cockpit-muted">
+                            {isEditing ? (
+                              <input
+                                type="datetime-local"
+                                step="1"
+                                value={editStart}
+                                onChange={(e) => setEditStart(e.target.value)}
+                                className="rounded-cockpit border border-cockpit-border bg-cockpit-raised px-2 py-1 text-xs text-cockpit-text focus:border-accent-violet focus:outline-none"
+                              />
+                            ) : (
+                              formatDateTime(log.startTime)
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-cockpit-muted">
+                            {isEditing ? (
+                              <input
+                                type="datetime-local"
+                                step="1"
+                                value={editEnd}
+                                onChange={(e) => setEditEnd(e.target.value)}
+                                className="rounded-cockpit border border-cockpit-border bg-cockpit-raised px-2 py-1 text-xs text-cockpit-text focus:border-accent-violet focus:outline-none"
+                              />
+                            ) : log.endTime ? (
+                              formatDateTime(log.endTime)
+                            ) : (
+                              <span className="font-medium text-accent-mint">
+                                Running...
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums text-cockpit-text">
+                            {log.endTime
+                              ? formatDuration(log.durationSeconds)
+                              : "Active"}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {log.endTime && (
+                              <div className="inline-flex items-center gap-1">
+                                {isEditing ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSave(log._id)}
+                                      disabled={saving}
+                                      aria-label="Save time log changes"
+                                      className="rounded-md p-1.5 text-accent-mint hover:bg-accent-mint/10"
+                                    >
+                                      <Check className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={cancelEditing}
+                                      disabled={saving}
+                                      aria-label="Cancel editing"
+                                      className="rounded-md p-1.5 text-cockpit-muted hover:bg-cockpit-raised"
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </button>
+                                  </>
+                                ) : (
+                                  <>
+                                    {onUpdateLog && (
+                                      <button
+                                        type="button"
+                                        onClick={() => startEditing(log)}
+                                        aria-label="Edit time log"
+                                        className="rounded-md p-1.5 text-cockpit-muted hover:bg-cockpit-raised hover:text-cockpit-text"
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                    {onDeleteLog && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onDeleteLog(log._id)}
+                                        aria-label="Delete time log"
+                                        className="rounded-md p-1.5 text-cockpit-muted hover:bg-accent-danger/10 hover:text-accent-danger"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ))}
+        </div>
       )}
 
       {hasMore && onLoadMore && (
-        <div className="mt-4 flex justify-center">
+        <div className="flex justify-center pt-2">
           <button
+            type="button"
             onClick={onLoadMore}
             disabled={loadingMore}
-            className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="min-h-[44px] rounded-cockpit border border-cockpit-border bg-cockpit-surface px-5 py-2 text-xs font-semibold text-cockpit-text transition-colors duration-cockpit hover:bg-cockpit-raised disabled:opacity-50 sm:min-h-[38px]"
           >
             {loadingMore ? "Loading..." : "Load more"}
           </button>

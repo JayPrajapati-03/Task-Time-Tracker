@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock, ListTodo, Flame } from "lucide-react";
+import { CheckCircle2, Clock, Flame, ListTodo } from "lucide-react";
 import { formatDuration } from "../utils/formatTime";
 
 export default function DailySummary({ summary, activeLogs = [] }) {
@@ -27,69 +27,107 @@ export default function DailySummary({ summary, activeLogs = [] }) {
       ? Math.max(0, Math.floor((now - fetchedAt) / 1000)) * activeLogs.length
       : 0;
 
-  const cards = [
+  const metrics = [
     {
       label: "Tracked Today",
       value: formatDuration(summary.totalTrackedSecondsToday + liveExtraSeconds),
       icon: Clock,
-      color: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 dark:text-indigo-400",
+      accent: "text-accent-mint bg-accent-mint/15",
+      mono: true,
     },
     {
-      label: "Worked On Today",
+      label: "Worked On",
       value: summary.tasksWorkedOnToday.length,
       icon: Flame,
-      color: "text-amber-600 bg-amber-50 dark:bg-amber-950/50 dark:text-amber-400",
+      accent: "text-accent-amber bg-accent-amber/15",
     },
     {
-      label: "Completed Today",
+      label: "Completed",
       value: summary.completedTodayCount,
       icon: CheckCircle2,
-      color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-400",
+      accent: "text-accent-mint bg-accent-mint/15",
     },
     {
-      label: "In Progress / Pending",
+      label: "Active / Pending",
       value: `${summary.inProgressCount} / ${summary.pendingCount}`,
       icon: ListTodo,
-      color: "text-blue-600 bg-blue-50 dark:bg-blue-950/50 dark:text-blue-400",
+      accent: "text-accent-violet bg-accent-violet/15",
+    },
+  ];
+
+  const groups = [
+    {
+      title: "Completed Today",
+      items: summary.completedTodayTasks || [],
+      empty: "No tasks completed today.",
+      dot: "bg-accent-mint",
+    },
+    {
+      title: "In Progress",
+      items: summary.inProgressTasks || [],
+      empty: "No tasks in progress.",
+      dot: "bg-accent-violet",
+    },
+    {
+      title: "Pending",
+      items: summary.pendingTasks || [],
+      empty: "No pending tasks.",
+      dot: "bg-accent-amber",
     },
   ];
 
   return (
-    <section className="space-y-4">
+    <aside className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold">Daily Summary ({summary.date})</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-cockpit-muted">
+          Today&apos;s Progress
+        </h2>
+        <span className="font-mono text-xs text-cockpit-muted">
+          {summary.date}
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((card) => {
-          const Icon = card.icon;
+      <div className="grid grid-cols-2 gap-2.5">
+        {metrics.map((m) => {
+          const Icon = m.icon;
           return (
             <div
-              key={card.label}
-              className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95"
+              key={m.label}
+              className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3.5"
             >
-              <div className={`rounded-xl p-2.5 ${card.color}`}>
-                <Icon className="h-5 w-5" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-cockpit-muted">{m.label}</span>
+                <span className={`rounded-md p-1.5 ${m.accent}`}>
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
               </div>
-              <div>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{card.label}</p>
-                <p className="text-lg font-bold tracking-tight tabular-nums">{card.value}</p>
-              </div>
+              <p
+                className={`mt-2 text-lg font-bold tabular-nums text-cockpit-text ${
+                  m.mono ? "font-mono" : ""
+                }`}
+              >
+                {m.value}
+              </p>
             </div>
           );
         })}
       </div>
 
       {summary.tasksWorkedOnToday.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Tasks Worked On Today
+        <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-4">
+          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-cockpit-muted">
+            Worked On Today
           </h3>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-cockpit-border">
             {summary.tasksWorkedOnToday.map((item) => (
-              <div key={item._id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
-                <span className="shrink-0 font-mono text-xs text-slate-600 dark:text-slate-300">
+              <div
+                key={item._id}
+                className="flex items-center justify-between gap-3 py-2 text-xs"
+              >
+                <span className="min-w-0 flex-1 truncate font-medium text-cockpit-text">
+                  {item.title}
+                </span>
+                <span className="shrink-0 font-mono tabular-nums text-cockpit-muted">
                   {formatDuration(item.secondsToday)}
                 </span>
               </div>
@@ -98,42 +136,27 @@ export default function DailySummary({ summary, activeLogs = [] }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        {[
-          {
-            title: "Completed Today",
-            items: summary.completedTodayTasks || [],
-            empty: "No tasks completed today.",
-            dot: "bg-emerald-500",
-          },
-          {
-            title: "In Progress",
-            items: summary.inProgressTasks || [],
-            empty: "No tasks in progress.",
-            dot: "bg-blue-500",
-          },
-          {
-            title: "Pending",
-            items: summary.pendingTasks || [],
-            empty: "No pending tasks.",
-            dot: "bg-amber-500",
-          },
-        ].map((group) => (
+      <div className="space-y-2.5">
+        {groups.map((group) => (
           <div
             key={group.title}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3.5"
           >
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cockpit-muted">
               {group.title} ({group.items.length})
             </h3>
             {group.items.length === 0 ? (
-              <p className="text-xs text-slate-400 dark:text-slate-500">{group.empty}</p>
+              <p className="text-xs text-cockpit-muted">{group.empty}</p>
             ) : (
               <ul className="space-y-1.5">
                 {group.items.map((task) => (
-                  <li key={task._id} className="flex items-center gap-2 text-sm">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${group.dot}`} />
-                    <span className="truncate">{task.title}</span>
+                  <li key={task._id} className="flex items-center gap-2 text-xs">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${group.dot}`}
+                    />
+                    <span className="truncate text-cockpit-text">
+                      {task.title}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -141,6 +164,6 @@ export default function DailySummary({ summary, activeLogs = [] }) {
           </div>
         ))}
       </div>
-    </section>
+    </aside>
   );
 }

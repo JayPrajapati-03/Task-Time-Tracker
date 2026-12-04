@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CheckSquare, Search } from "lucide-react";
 import api from "../api/axios";
-import Navbar from "../components/Navbar";
+import { useAuth } from "../context/AuthContext";
+import AppShell from "../components/AppShell";
 import TaskForm from "../components/TaskForm";
 import TaskCard from "../components/TaskCard";
 import DailySummary from "../components/DailySummary";
 import WeeklySummary from "../components/WeeklySummary";
 import TimeLogList from "../components/TimeLogList";
+import Toast from "../components/ui/Toast";
+import ConfirmDialog from "../components/ui/ConfirmDialog";
+import EmptyState from "../components/ui/EmptyState";
+import { TaskRowSkeleton } from "../components/ui/Skeleton";
 
 const STATUS_TABS = ["All", "Pending", "In Progress", "Completed"];
 const LOGS_PAGE_SIZE = 20;
 
 export default function Dashboard() {
+  const { user, logout } = useAuth();
+  const [activeTab, setActiveTab] = useState("today");
   const [tasks, setTasks] = useState([]);
   const [logs, setLogs] = useState([]);
   const [logsPage, setLogsPage] = useState(1);
@@ -22,9 +30,28 @@ export default function Dashboard() {
   const [summary, setSummary] = useState(null);
   const [weeklySummary, setWeeklySummary] = useState(null);
   const [statusFilter, setStatusFilter] = useState("All");
-  const [error, setError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [toasts, setToasts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [startingTaskId, setStartingTaskId] = useState(null);
+  const [confirmState, setConfirmState] = useState({
+    open: false,
+    type: null,
+    id: null,
+    loading: false,
+  });
+
+  const addToast = useCallback((message, type = "success") => {
+    const id = `${Date.now()}-${Math.random()}`;
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3500);
+  }, []);
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   const fetchAll = useCallback(async () => {
     try {
@@ -34,13 +61,14 @@ export default function Dashboard() {
         api.get(`/timelogs?page=${idx + 1}&limit=${LOGS_PAGE_SIZE}`)
       );
 
-      const [tasksRes, activeRes, summaryRes, weeklyRes, ...logPages] = await Promise.all([
-        api.get("/tasks"),
-        api.get("/timelogs/active"),
-        api.get(`/summary/daily?tzOffsetMinutes=${tzOffsetMinutes}`),
-        api.get(`/summary/weekly?tzOffsetMinutes=${tzOffsetMinutes}`),
-        ...logRequests,
-      ]);
+      const [tasksRes, activeRes, summaryRes, weeklyRes, ...logPages] =
+        await Promise.all([
+          api.get("/tasks"),
+          api.get("/timelogs/active"),
+          api.get(`/summary/daily?tzOffsetMinutes=${tzOffsetMinutes}`),
+          api.get(`/summary/weekly?tzOffsetMinutes=${tzOffsetMinutes}`),
+          ...logRequests,
+        ]);
 
       const mergedLogs = logPages.flatMap((res) => res.data.logs);
       const lastPageData = logPages[logPages.length - 1]?.data;
@@ -53,116 +81,138 @@ export default function Dashboard() {
       setSummary(summaryRes.data.summary);
       setWeeklySummary(weeklyRes.data.weekly);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to load dashboard data");
+      addToast(
+        err.response?.data?.message || "Failed to load dashboard data",
+        "error"
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [addToast]);
 
   useEffect(() => {
     fetchAll();
   }, [fetchAll]);
 
   const handleCreateTask = async (payload) => {
-    setError("");
     try {
       await api.post("/tasks", payload);
       await fetchAll();
+      addToast("Task created.");
     } catch (err) {
-      setError(err.response?.data?.message || "Could not create task");
+      addToast(
+        err.response?.data?.message || "Could not create task",
+        "error"
+      );
     }
   };
 
   const handleUpdateTask = async (id, updates) => {
-    setError("");
     try {
       await api.put(`/tasks/${id}`, updates);
       await fetchAll();
+      addToast("Task updated.");
     } catch (err) {
-      setError(err.response?.data?.message || "Could not update task");
+      addToast(
+        err.response?.data?.message || "Could not update task",
+        "error"
+      );
     }
   };
 
-  const handleDeleteTask = async (id) => {
-    if (
-      !window.confirm(
-        "Delete this task? Deleting a task also deletes all of its time logs."
-      )
-    ) {
-      return;
-    }
-    setError("");
+  const requestDeleteTask = (id) => {
+    setConfirmState({ open: true, type: "task", id, loading: false });
+  };
+
+  const requestDeleteLog = (id) => {
+    setConfirmState({ open: true, type: "log", id, loading: false });
+  };
+
+  const handleConfirmDelete = async () => {
+    const { type, id } = confirmState;
+    if (!id) return;
+    setConfirmState((s) => ({ ...s, loading: true }));
     try {
-      await api.delete(`/tasks/${id}`);
+      if (type === "task") {
+        await api.delete(`/tasks/${id}`);
+        addToast("Task and its time logs deleted.");
+      } else {
+        await api.delete(`/timelogs/${id}`);
+        addToast("Time log deleted.");
+      }
       await fetchAll();
+      setConfirmState({ open: false, type: null, id: null, loading: false });
     } catch (err) {
-      setError(err.response?.data?.message || "Could not delete task");
+      addToast(
+        err.response?.data?.message || "Delete failed",
+        "error"
+      );
+      setConfirmState((s) => ({ ...s, loading: false }));
     }
   };
 
   const handleStartTimer = async (taskId) => {
     if (startingTaskId) return;
-    setError("");
     setStartingTaskId(taskId);
     try {
       await api.post(`/timelogs/start/${taskId}`);
       await fetchAll();
     } catch (err) {
-      setError(err.response?.data?.message || "Could not start timer");
+      addToast(
+        err.response?.data?.message || "Could not start timer",
+        "error"
+      );
     } finally {
       setStartingTaskId(null);
     }
   };
 
   const handleStopTimer = async (logId) => {
-    setError("");
     try {
       await api.post(`/timelogs/stop/${logId}`);
       await fetchAll();
+      addToast("Session saved.");
     } catch (err) {
-      setError(err.response?.data?.message || "Could not stop timer");
+      addToast(
+        err.response?.data?.message || "Could not stop timer",
+        "error"
+      );
     }
   };
 
   const handleUpdateLog = async (logId, updates) => {
-    setError("");
     try {
       await api.put(`/timelogs/${logId}`, updates);
       await fetchAll();
+      addToast("Time log updated.");
       return true;
     } catch (err) {
-      setError(err.response?.data?.message || "Could not update time log");
+      addToast(
+        err.response?.data?.message || "Could not update time log",
+        "error"
+      );
       return false;
-    }
-  };
-
-  const handleDeleteLog = async (logId) => {
-    if (!window.confirm("Delete this time log?")) {
-      return;
-    }
-    setError("");
-    try {
-      await api.delete(`/timelogs/${logId}`);
-      await fetchAll();
-    } catch (err) {
-      setError(err.response?.data?.message || "Could not delete time log");
     }
   };
 
   const handleLoadMoreLogs = async () => {
     if (loadingMoreLogs || !hasMoreLogs) return;
     setLoadingMoreLogs(true);
-    setError("");
     try {
       const nextPage = logsPage + 1;
-      const { data } = await api.get(`/timelogs?page=${nextPage}&limit=${LOGS_PAGE_SIZE}`);
+      const { data } = await api.get(
+        `/timelogs?page=${nextPage}&limit=${LOGS_PAGE_SIZE}`
+      );
       setLogs((prev) => [...prev, ...data.logs]);
       setLogsPage(nextPage);
       logsPageRef.current = nextPage;
       setHasMoreLogs(Boolean(data.hasMore));
       setTotalLogs(data.total ?? 0);
     } catch (err) {
-      setError(err.response?.data?.message || "Could not load more time logs");
+      addToast(
+        err.response?.data?.message || "Could not load more time logs",
+        "error"
+      );
     } finally {
       setLoadingMoreLogs(false);
     }
@@ -171,90 +221,189 @@ export default function Dashboard() {
   const activeLogByTaskId = new Map(
     activeLogs.map((log) => [log.task?._id || log.task, log])
   );
+  const currentActiveLog = activeLogs[0] || null;
 
-  const filteredTasks = tasks.filter(
-    (t) => statusFilter === "All" || t.status === statusFilter
-  );
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredTasks = tasks.filter((t) => {
+    const matchesStatus = statusFilter === "All" || t.status === statusFilter;
+    const matchesQuery =
+      !normalizedQuery ||
+      t.title.toLowerCase().includes(normalizedQuery) ||
+      (t.description || "").toLowerCase().includes(normalizedQuery);
+    return matchesStatus && matchesQuery;
+  });
+
+  const renderTaskList = (list, emptyTitle, emptyDesc) => {
+    if (loading) return <TaskRowSkeleton count={3} />;
+    if (list.length === 0) {
+      return (
+        <EmptyState
+          icon={CheckSquare}
+          title={emptyTitle}
+          description={emptyDesc}
+          actionLabel={
+            statusFilter !== "All" || searchQuery ? "Reset filters" : undefined
+          }
+          onAction={
+            statusFilter !== "All" || searchQuery
+              ? () => {
+                  setStatusFilter("All");
+                  setSearchQuery("");
+                }
+              : undefined
+          }
+        />
+      );
+    }
+    return (
+      <div className="space-y-2.5">
+        {list.map((task) => (
+          <TaskCard
+            key={task._id}
+            task={task}
+            activeLog={activeLogByTaskId.get(task._id)}
+            hasActiveTimer={activeLogs.length > 0}
+            isStarting={startingTaskId === task._id}
+            onStartTimer={handleStartTimer}
+            onStopTimer={handleStopTimer}
+            onUpdateTask={handleUpdateTask}
+            onDeleteTask={requestDeleteTask}
+          />
+        ))}
+      </div>
+    );
+  };
 
   return (
-    <div className="min-h-screen">
-      <Navbar />
+    <>
+      <AppShell
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        user={user}
+        onLogout={logout}
+        activeLog={currentActiveLog}
+        onStopTimer={handleStopTimer}
+      >
+        {activeTab === "today" && (
+          <div className="space-y-6">
+            <TaskForm onCreateTask={handleCreateTask} />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        {error && (
-          <div className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
-            {error}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <DailySummary summary={summary} activeLogs={activeLogs} />
+              </div>
+
+              <section className="space-y-3 lg:col-span-8">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold uppercase tracking-wider text-cockpit-muted">
+                    Focus Queue ({tasks.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("tasks")}
+                    className="text-xs font-medium text-accent-violet hover:underline"
+                  >
+                    Manage all &rarr;
+                  </button>
+                </div>
+                {renderTaskList(
+                  tasks,
+                  "No tasks yet",
+                  'Capture your first task above — try "follow up with designer".'
+                )}
+              </section>
+            </div>
           </div>
         )}
 
-        <DailySummary summary={summary} activeLogs={activeLogs} />
+        {activeTab === "tasks" && (
+          <div className="space-y-5">
+            <TaskForm onCreateTask={handleCreateTask} />
 
-        <WeeklySummary weekly={weeklySummary} />
-
-        <TaskForm onCreateTask={handleCreateTask} />
-
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold">Your Tasks ({filteredTasks.length})</h2>
-            <div className="flex flex-wrap gap-1.5">
-              {STATUS_TABS.map((tab) => {
-                const count =
-                  tab === "All"
-                    ? tasks.length
-                    : tasks.filter((t) => t.status === tab).length;
-                const active = statusFilter === tab;
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => setStatusFilter(tab)}
-                    className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
-                      active
-                        ? "bg-indigo-600 text-white"
-                        : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    {tab} ({count})
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {loading ? (
-            <p className="text-sm text-slate-500">Loading tasks...</p>
-          ) : filteredTasks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700">
-              No tasks in this view. Type something above like &quot;review PRs&quot; to get started!
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredTasks.map((task) => (
-                <TaskCard
-                  key={task._id}
-                  task={task}
-                  activeLog={activeLogByTaskId.get(task._id)}
-                  hasActiveTimer={activeLogs.length > 0}
-                  isStarting={startingTaskId === task._id}
-                  onStartTimer={handleStartTimer}
-                  onStopTimer={handleStopTimer}
-                  onUpdateTask={handleUpdateTask}
-                  onDeleteTask={handleDeleteTask}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cockpit-muted" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search tasks..."
+                  aria-label="Search tasks"
+                  className="min-h-[44px] w-full rounded-cockpit border border-cockpit-border bg-cockpit-surface py-2 pl-9 pr-3 text-sm text-cockpit-text placeholder:text-cockpit-muted focus:border-accent-violet focus:outline-none sm:min-h-[38px]"
                 />
-              ))}
-            </div>
-          )}
-        </section>
+              </div>
 
-        <TimeLogList
-          logs={logs}
-          totalLogs={totalLogs}
-          hasMore={hasMoreLogs}
-          loadingMore={loadingMoreLogs}
-          onLoadMore={handleLoadMoreLogs}
-          onUpdateLog={handleUpdateLog}
-          onDeleteLog={handleDeleteLog}
-        />
-      </main>
-    </div>
+              <div className="flex flex-wrap gap-1 rounded-cockpit border border-cockpit-border bg-cockpit-surface p-1">
+                {STATUS_TABS.map((tab) => {
+                  const count =
+                    tab === "All"
+                      ? tasks.length
+                      : tasks.filter((t) => t.status === tab).length;
+                  const active = statusFilter === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setStatusFilter(tab)}
+                      className={`min-h-[36px] rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-cockpit ${
+                        active
+                          ? "bg-accent-violet text-white"
+                          : "text-cockpit-muted hover:text-cockpit-text"
+                      }`}
+                    >
+                      {tab} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {renderTaskList(
+              filteredTasks,
+              "No matching tasks",
+              "Try clearing your search or status filter, or add a new task above."
+            )}
+          </div>
+        )}
+
+        {activeTab === "timelogs" && (
+          <TimeLogList
+            logs={logs}
+            totalLogs={totalLogs}
+            hasMore={hasMoreLogs}
+            loadingMore={loadingMoreLogs}
+            onLoadMore={handleLoadMoreLogs}
+            onUpdateLog={handleUpdateLog}
+            onDeleteLog={requestDeleteLog}
+          />
+        )}
+
+        {activeTab === "insights" && (
+          <div className="space-y-6">
+            <WeeklySummary weekly={weeklySummary} />
+            <DailySummary summary={summary} activeLogs={activeLogs} />
+          </div>
+        )}
+      </AppShell>
+
+      <Toast toasts={toasts} onDismiss={dismissToast} />
+
+      <ConfirmDialog
+        open={confirmState.open}
+        title={
+          confirmState.type === "task" ? "Delete this task?" : "Delete this time log?"
+        }
+        message={
+          confirmState.type === "task"
+            ? "Deleting a task also permanently deletes all of its associated time logs."
+            : "This time session will be permanently removed from your history."
+        }
+        loading={confirmState.loading}
+        onConfirm={handleConfirmDelete}
+        onCancel={() =>
+          setConfirmState({ open: false, type: null, id: null, loading: false })
+        }
+      />
+    </>
   );
 }
