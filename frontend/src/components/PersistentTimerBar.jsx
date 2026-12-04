@@ -30,28 +30,7 @@ export default function PersistentTimerBar({
   }, [activeLog]);
 
   if (!activeLog) {
-    return (
-      <div className="flex flex-col gap-3 rounded-cockpit-lg border border-[#E8D5CB] bg-[#F8EFEA] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-cockpit-text">
-            Ready to focus
-          </p>
-          <p className="text-xs text-cockpit-muted">
-            Start a timer on any task to track your current session.
-          </p>
-        </div>
-        {onInviteFocus && (
-          <button
-            type="button"
-            onClick={onInviteFocus}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-cockpit bg-accent-violet px-4 py-2 text-xs font-semibold text-white transition-colors duration-cockpit hover:bg-accent-violet-hover sm:min-h-[36px]"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            Pick a task
-          </button>
-        )}
-      </div>
-    );
+    return null;
   }
 
   const isOverTwoHours = elapsed >= TWO_HOURS_SECONDS;
