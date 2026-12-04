@@ -69,7 +69,7 @@ export default function AppShell({
         {user && (
           <div className="space-y-2 border-t border-cockpit-border pt-4">
             <div className="flex items-center gap-2.5 px-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cockpit-raised text-xs font-semibold text-cockpit-text">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent-violet/30 bg-accent-violet/15 text-xs font-bold text-accent-violet">
                 {user.name?.charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0">
@@ -84,7 +84,7 @@ export default function AppShell({
             <button
               type="button"
               onClick={onLogout}
-              className="flex w-full items-center gap-2.5 rounded-cockpit px-3 py-2 text-sm font-medium text-cockpit-muted transition-colors duration-cockpit hover:bg-cockpit-raised hover:text-accent-danger"
+              className="flex w-full items-center gap-2.5 rounded-cockpit px-3 py-2 text-sm font-medium text-accent-danger transition-colors duration-cockpit hover:bg-accent-danger/10"
             >
               <LogOut className="h-4 w-4" />
               Logout
@@ -106,7 +106,7 @@ export default function AppShell({
             type="button"
             onClick={onLogout}
             aria-label="Logout"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-cockpit px-2.5 text-xs font-medium text-cockpit-muted hover:bg-cockpit-raised hover:text-accent-danger"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-cockpit px-2.5 text-xs font-medium text-accent-danger hover:bg-accent-danger/10"
           >
             <LogOut className="h-4 w-4" />
             <span>Logout</span>
