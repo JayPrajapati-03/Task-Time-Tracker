@@ -6,6 +6,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        serif: ["Instrument Serif", "Georgia", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
@@ -18,8 +19,8 @@ export default {
           muted: "var(--cockpit-muted)",
         },
         accent: {
-          violet: "#7C6CFF",
-          "violet-hover": "#6A58F5",
+          violet: "#B8421B",
+          "violet-hover": "#9E3614",
           mint: "var(--accent-mint)",
           amber: "var(--accent-amber)",
           danger: "var(--accent-danger)",

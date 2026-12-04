@@ -27,31 +27,43 @@ export default function DailySummary({ summary, activeLogs = [] }) {
       ? Math.max(0, Math.floor((now - fetchedAt) / 1000)) * activeLogs.length
       : 0;
 
+  const inQueueCount =
+    (summary.inProgressCount || 0) + (summary.pendingCount || 0);
+  const completedCount = summary.completedTodayCount || 0;
+  const totalGoalTasks = completedCount + inQueueCount;
+  const goalPct =
+    totalGoalTasks > 0 ? Math.round((completedCount / totalGoalTasks) * 100) : 0;
+
+  // SVG progress ring (radius 22, circumference ~ 138.23)
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (goalPct / 100) * circumference;
+
   const metrics = [
     {
       label: "Tracked Today",
       value: formatDuration(summary.totalTrackedSecondsToday + liveExtraSeconds),
       icon: Clock,
-      accent: "text-accent-mint bg-accent-mint/15",
+      iconColor: "text-accent-mint",
       mono: true,
     },
     {
       label: "Worked On",
       value: summary.tasksWorkedOnToday.length,
       icon: Flame,
-      accent: "text-accent-amber bg-accent-amber/15",
+      iconColor: "text-accent-violet",
     },
     {
       label: "Completed",
-      value: summary.completedTodayCount,
+      value: completedCount,
       icon: CheckCircle2,
-      accent: "text-accent-mint bg-accent-mint/15",
+      iconColor: "text-accent-mint",
     },
     {
-      label: "Active / Pending",
-      value: `${summary.inProgressCount} / ${summary.pendingCount}`,
+      label: "In Queue",
+      value: inQueueCount,
       icon: ListTodo,
-      accent: "text-accent-violet bg-accent-violet/15",
+      iconColor: "text-accent-violet",
     },
   ];
 
@@ -79,31 +91,29 @@ export default function DailySummary({ summary, activeLogs = [] }) {
   return (
     <aside className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-cockpit-muted">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-cockpit-muted">
           Today&apos;s Progress
         </h2>
-        <span className="font-mono text-xs text-cockpit-muted">
-          {summary.date}
-        </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      {/* 2x2 Metric Grid */}
+      <div className="grid grid-cols-2 gap-3">
         {metrics.map((m) => {
           const Icon = m.icon;
           return (
             <div
               key={m.label}
-              className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3.5"
+              className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3.5 shadow-[0_1px_2px_rgba(26,22,20,0.03)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-cockpit-muted">{m.label}</span>
-                <span className={`rounded-md p-1.5 ${m.accent}`}>
-                  <Icon className="h-3.5 w-3.5" />
-                </span>
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${m.iconColor}`} />
               </div>
               <p
-                className={`mt-2 text-lg font-bold tabular-nums text-cockpit-text ${
-                  m.mono ? "font-mono" : ""
+                className={`mt-2 tabular-nums text-cockpit-text ${
+                  m.mono
+                    ? "font-mono text-lg font-semibold"
+                    : "font-serif text-2xl leading-none"
                 }`}
               >
                 {m.value}
@@ -113,10 +123,57 @@ export default function DailySummary({ summary, activeLogs = [] }) {
         })}
       </div>
 
+      {/* Daily Goal Ring Card */}
+      <div className="flex items-center justify-between gap-4 rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-4 shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
+        <div>
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-cockpit-muted">
+            Daily Goal
+          </span>
+          <p className="mt-0.5 font-serif text-2xl leading-tight text-cockpit-text">
+            {completedCount} / {totalGoalTasks}{" "}
+            <span className="font-sans text-sm font-normal text-cockpit-muted">
+              tasks
+            </span>
+          </p>
+          <p className="mt-1 text-xs font-medium text-accent-mint">
+            {goalPct}% completed today
+          </p>
+        </div>
+
+        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+          <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56">
+            <circle
+              cx="28"
+              cy="28"
+              r={radius}
+              fill="none"
+              stroke="#EAE4DD"
+              strokeWidth="5"
+            />
+            <circle
+              cx="28"
+              cy="28"
+              r={radius}
+              fill="none"
+              stroke="#B8421B"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+              className="transition-all duration-300"
+            />
+          </svg>
+          <span className="absolute font-mono text-[11px] font-semibold tabular-nums text-cockpit-text">
+            {goalPct}%
+          </span>
+        </div>
+      </div>
+
+      {/* Today's Timeline */}
       {summary.tasksWorkedOnToday.length > 0 && (
-        <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-4">
-          <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-cockpit-muted">
-            Worked On Today
+        <div className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-4 shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
+          <h3 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-cockpit-muted">
+            Today&apos;s Timeline
           </h3>
           <div className="divide-y divide-cockpit-border">
             {summary.tasksWorkedOnToday.map((item) => (
@@ -124,8 +181,15 @@ export default function DailySummary({ summary, activeLogs = [] }) {
                 key={item._id}
                 className="flex items-center justify-between gap-3 py-2 text-xs"
               >
-                <span className="min-w-0 flex-1 truncate font-medium text-cockpit-text">
-                  {item.title}
+                <span className="flex min-w-0 flex-1 items-center gap-2 font-medium text-cockpit-text">
+                  <span
+                    className={`h-2 w-2 shrink-0 rounded-full ${
+                      item.status === "Completed"
+                        ? "bg-accent-mint"
+                        : "bg-accent-violet"
+                    }`}
+                  />
+                  <span className="truncate">{item.title}</span>
                 </span>
                 <span className="shrink-0 font-mono tabular-nums text-cockpit-muted">
                   {formatDuration(item.secondsToday)}
@@ -136,23 +200,21 @@ export default function DailySummary({ summary, activeLogs = [] }) {
         </div>
       )}
 
-      <div className="space-y-2.5">
+      {/* Status Lists (compact single card) */}
+      <div className="divide-y divide-cockpit-border rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface shadow-[0_1px_2px_rgba(26,22,20,0.03)]">
         {groups.map((group) => (
-          <div
-            key={group.title}
-            className="rounded-cockpit-lg border border-cockpit-border bg-cockpit-surface p-3.5"
-          >
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-cockpit-muted">
+          <div key={group.title} className="px-4 py-3">
+            <h3 className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-cockpit-muted">
               {group.title} ({group.items.length})
             </h3>
             {group.items.length === 0 ? (
               <p className="text-xs text-cockpit-muted">{group.empty}</p>
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="space-y-1">
                 {group.items.map((task) => (
                   <li key={task._id} className="flex items-center gap-2 text-xs">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${group.dot}`}
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${group.dot}`}
                     />
                     <span className="truncate text-cockpit-text">
                       {task.title}

@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --cockpit-bg: #f7f8fb;
+  --cockpit-bg: #faf8f5;
   --cockpit-surface: #ffffff;
-  --cockpit-raised: #f0f2f7;
-  --cockpit-border: #e2e6ef;
-  --cockpit-text: #0f1420;
-  --cockpit-muted: #5b6478;
+  --cockpit-raised: #f3efea;
+  --cockpit-border: #eae4dd;
+  --cockpit-text: #1a1614;
+  --cockpit-muted: #6e6760;
   --accent-mint: #0e9f6e;
-  --accent-amber: #b45309;
+  --accent-amber: #c2591b;
   --accent-danger: #dc2626;
 }
 
