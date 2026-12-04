@@ -16,6 +16,21 @@ import { TaskRowSkeleton } from "../components/ui/Skeleton";
 const STATUS_TABS = ["All", "Pending", "In Progress", "Completed"];
 const LOGS_PAGE_SIZE = 20;
 
+const getGreeting = () => {
+  const hr = new Date().getHours();
+  if (hr < 12) return "Good morning";
+  if (hr < 17) return "Good afternoon";
+  return "Good evening";
+};
+
+const formatTodayPill = () =>
+  new Date().toLocaleDateString([], {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("today");
@@ -274,6 +289,9 @@ export default function Dashboard() {
     );
   };
 
+  const inQueueCount = tasks.filter((t) => t.status !== "Completed").length;
+  const firstName = user?.name?.split(" ")[0] || "there";
+
   return (
     <>
       <AppShell
@@ -286,28 +304,69 @@ export default function Dashboard() {
       >
         {activeTab === "today" && (
           <div className="space-y-6">
+            {/* Editorial Greeting Header */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="font-serif text-3xl tracking-tight text-cockpit-text sm:text-4xl">
+                  {getGreeting()}, {firstName}
+                </h1>
+                <span className="text-sm text-cockpit-muted">
+                  &mdash; {inQueueCount} {inQueueCount === 1 ? "task" : "tasks"} left in your queue
+                </span>
+              </div>
+              <span className="inline-flex w-fit items-center rounded-full border border-cockpit-border bg-cockpit-surface px-3.5 py-1 text-xs font-medium text-cockpit-muted">
+                {formatTodayPill()}
+              </span>
+            </div>
+
             <TaskForm onCreateTask={handleCreateTask} />
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-5">
                 <DailySummary summary={summary} activeLogs={activeLogs} />
               </div>
 
-              <section className="space-y-3 lg:col-span-8">
+              <section className="space-y-3 lg:col-span-7">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-cockpit-muted">
-                    Focus Queue ({tasks.length})
+                  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-cockpit-muted">
+                    Focus Queue ({filteredTasks.length})
                   </h2>
                   <button
                     type="button"
                     onClick={() => setActiveTab("tasks")}
-                    className="text-xs font-medium text-accent-violet hover:underline"
+                    className="text-xs font-semibold text-accent-violet hover:underline"
                   >
                     Manage all &rarr;
                   </button>
                 </div>
+
+                {/* Pill Status Filter */}
+                <div className="flex flex-wrap gap-1.5">
+                  {STATUS_TABS.map((tab) => {
+                    const count =
+                      tab === "All"
+                        ? tasks.length
+                        : tasks.filter((t) => t.status === tab).length;
+                    const active = statusFilter === tab;
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setStatusFilter(tab)}
+                        className={`rounded-full border px-3.5 py-1 text-xs font-medium transition-colors duration-cockpit ${
+                          active
+                            ? "border-accent-violet bg-accent-violet text-white"
+                            : "border-cockpit-border bg-cockpit-surface text-cockpit-muted hover:text-cockpit-text"
+                        }`}
+                      >
+                        {tab} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {renderTaskList(
-                  tasks,
+                  filteredTasks,
                   "No tasks yet",
                   'Capture your first task above — try "follow up with designer".'
                 )}
@@ -318,8 +377,6 @@ export default function Dashboard() {
 
         {activeTab === "tasks" && (
           <div className="space-y-5">
-            <TaskForm onCreateTask={handleCreateTask} />
-
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative w-full sm:w-64">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cockpit-muted" />
