@@ -380,6 +380,15 @@ export default function Dashboard() {
 
         {activeTab === "tasks" && (
           <div className="space-y-5">
+            <div>
+              <h1 className="font-serif text-3xl tracking-tight text-cockpit-text sm:text-4xl">
+                Tasks
+              </h1>
+              <p className="mt-0.5 text-xs text-cockpit-muted">
+                Search, filter, and manage all your tasks
+              </p>
+            </div>
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative w-full sm:w-64">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cockpit-muted" />
@@ -427,19 +436,39 @@ export default function Dashboard() {
         )}
 
         {activeTab === "timelogs" && (
-          <TimeLogList
-            logs={logs}
-            totalLogs={totalLogs}
-            hasMore={hasMoreLogs}
-            loadingMore={loadingMoreLogs}
-            onLoadMore={handleLoadMoreLogs}
-            onUpdateLog={handleUpdateLog}
-            onDeleteLog={requestDeleteLog}
-          />
+          <div className="space-y-5">
+            <div>
+              <h1 className="font-serif text-3xl tracking-tight text-cockpit-text sm:text-4xl">
+                Time Logs
+              </h1>
+              <p className="mt-0.5 text-xs text-cockpit-muted">
+                Review, edit, or clean up your recorded focus sessions
+              </p>
+            </div>
+
+            <TimeLogList
+              logs={logs}
+              totalLogs={totalLogs}
+              hasMore={hasMoreLogs}
+              loadingMore={loadingMoreLogs}
+              onLoadMore={handleLoadMoreLogs}
+              onUpdateLog={handleUpdateLog}
+              onDeleteLog={requestDeleteLog}
+            />
+          </div>
         )}
 
         {activeTab === "insights" && (
-          <div className="space-y-4">
+          <div className="space-y-5">
+            <div>
+              <h1 className="font-serif text-3xl tracking-tight text-cockpit-text sm:text-4xl">
+                Insights
+              </h1>
+              <p className="mt-0.5 text-xs text-cockpit-muted">
+                Weekly focus trends, top tracked tasks, and completion breakdown
+              </p>
+            </div>
+
             <WeeklySummary weekly={weeklySummary} />
             <InsightsOverview tasks={tasks} />
           </div>
